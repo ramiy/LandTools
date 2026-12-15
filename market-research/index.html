@@ -28,7 +28,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.55 Arial, "Helvetica Neue", sans-serif; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button, select { cursor: pointer; }
 button { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -140,7 +140,8 @@ main { grid-column: 2; grid-row: 1; inline-size: 100%; max-inline-size: 1440px; 
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .field { display: grid; gap: 6px; min-inline-size: 0; }
 .field label, .field > span:first-child { font-size: 14px; font-weight: bold; }
-input, select { inline-size: 100%; min-inline-size: 0; min-block-size: 46px; padding-block: 10px; padding-inline: 12px; border: 1px solid var(--field); border-radius: 7px; background: white; color: var(--ink); }
+input, select, textarea { inline-size: 100%; min-inline-size: 0; min-block-size: 46px; padding-block: 10px; padding-inline: 12px; border: 1px solid var(--field); border-radius: 7px; background: white; color: var(--ink); }
+textarea { resize: block; }
 .input-unit { display: block; position: relative; }
 .input-unit .unit { position: absolute; inset-block: 0; inset-inline-end: 13px; display: grid; align-items: center; color: var(--muted); pointer-events: none; }
 .input-unit input[type=number] { padding-inline-end: 35px; text-align: start; direction: ltr; appearance: textfield; }
@@ -402,6 +403,7 @@ function backupState(data) {
   const whole = optional(value => Number.isInteger(value) && value >= 0);
   const place = value => value && required(value.region) && required(value.county);
   const county = value => place(value) && whole(value.ads) && whole(value.sellers)
+    && (value.sellerList === undefined || text(value.sellerList))
     && (value.decision === "" || decisions.includes(value.decision));
   const listing = value => place(value) && required(value.area) && text(value.seller)
     && text(value.size) && amount(value.cash) && amount(value.deposit)
@@ -699,6 +701,11 @@ function openEditor(index, trigger) {
       ${numberField("ads", "מספר מודעות בטווח", record.ads, {step:1})}
       ${numberField("sellers", "מספר מוכרים שונים", record.sellers, {step:1})}
     </div>
+    <div class="field">
+      <label for="f-sellerList">רשימת המוכרים</label>
+      <textarea id="f-sellerList" name="sellerList" rows="4" dir="auto" aria-describedby="seller-list-hint">${safe(record.sellerList)}</textarea>
+      <small class="hint" id="seller-list-hint">שם מוכר אחד בכל שורה.</small>
+    </div>
     ${selectField("decision", "החלטה", decisions.map(value => [value, value]), record.decision, "בחירת החלטה")}`);
   $("editor").showModal();
   $("f-region").focus();
@@ -722,7 +729,7 @@ $("editor-form").addEventListener("submit", event => {
   event.preventDefault();
   const record = {};
   let firstError;
-  for (const control of event.currentTarget.querySelectorAll("input,select")) {
+  for (const control of event.currentTarget.querySelectorAll("input,select,textarea")) {
     const value = control.value.trim();
     const error = fieldError(control);
     showFieldError(control, error);
@@ -814,7 +821,7 @@ $("backup-file").addEventListener("change", loadBackup);
 document.querySelectorAll("dialog").forEach(dialog => {
   dialog.addEventListener("keydown", event => {
     if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-    const controls = [...dialog.querySelectorAll("button:enabled, input:enabled, select:enabled")]
+    const controls = [...dialog.querySelectorAll("button:enabled, input:enabled, select:enabled, textarea:enabled")]
       .filter(control => control.getClientRects().length > 0);
     const index = controls.indexOf(document.activeElement);
     const last = controls.length - 1;
