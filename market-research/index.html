@@ -537,7 +537,7 @@ function selectField(key, label, items, selected, empty, {description, required 
   </select>${required ? `<span class="error" id="${key}-error" hidden></span>` : ""}</div>`;
 }
 
-function countyStateField(region) {
+function usStateField(region) {
   const options = region && !stateOptions.some(([value]) => value === region)
     ? [[region, `${region} (ערך שמור)`], ...stateOptions]
     : stateOptions;
@@ -674,11 +674,10 @@ function openEditor(index, trigger) {
     ? editingExisting ? "עריכת מודעה" : "הוספת מודעה"
     : editingExisting ? "עריכת מחוז" : "הוספת מחוז";
   $("delete-record").hidden = !editingExisting;
-  const places = [...state.counties, ...state.listings];
-  const options = key => [...new Set(places.map(item => item[key]).filter(Boolean))];
+  const countyOptions = [...new Set([...state.counties, ...state.listings].map(item => item.county).filter(Boolean))];
   $("editor-fields").innerHTML = `<div class="pair">
-    ${listingMode ? field("region", "מדינה", record.region, {required:true, list:options("region")}) : countyStateField(record.region)}
-    ${field("county", "מחוז", record.county, {required:true, list:options("county")})}
+    ${usStateField(record.region)}
+    ${field("county", "מחוז", record.county, {required:true, list:countyOptions})}
   </div>` + (listingMode ? `
     <div class="pair">
       ${field("area", '<bdi lang="en">Book</bdi> / אזור', record.area, {required:true})}
