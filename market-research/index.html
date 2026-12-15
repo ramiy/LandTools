@@ -121,7 +121,7 @@ main { grid-column: 2; grid-row: 1; inline-size: 100%; max-inline-size: 1440px; 
 .hero h1 { font-size: clamp(31px, 3.9vi, 57px); line-height: 1.13; letter-spacing: -.045em; overflow-wrap: anywhere; }
 .hero h1 span { display: block; color: var(--sand); }
 .hero p { margin-block-start: 15px; color: #f3e9db; font-size: 15px; overflow-wrap: anywhere; }
-.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block-end: 23px; }
+.overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-block-end: 23px; }
 .stat { display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; min-block-size: 94px; justify-content: center; padding-block: 13px; padding-inline: 17px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
 .stat-label { color: var(--muted); font-size: 13px; font-weight: bold; }
 .stat-value { color: var(--ink); font-size: clamp(18px, 2.15vi, 29px); font-weight: bold; line-height: 1.25; text-align: start; overflow-wrap: anywhere; }
@@ -198,6 +198,7 @@ dialog::backdrop { background: #14242d9c; }
 @media (max-width: 1020px) {
   .app { grid-template-columns: 216px minmax(0, 1fr); }
   .sidebar { padding-inline: 13px; }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .app { display: block; }
@@ -221,11 +222,10 @@ dialog::backdrop { background: #14242d9c; }
   .hero-copy { inline-size: 100%; }
   .hero h1 { inline-size: fit-content; max-inline-size: 100%; padding-block: 5px 2px; padding-inline: 7px 11px; margin-inline-start: -7px; border-radius: 5px; background: rgba(24, 40, 50, .79); }
   .hero p { margin-block-start: 6px; font-size: 14px; }
-  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-end: 15px; }
+  .overview { gap: 8px; margin-block-end: 15px; }
   .stat { min-block-size: 68px; padding-block: 9px; padding-inline: 11px; }
   .stat-label { font-size: 12px; }
   .stat-value { font-size: 18px; }
-  .stat:last-child { flex-direction: row; align-items: center; justify-content: space-between; grid-column: 1/-1; min-block-size: 51px; gap: 12px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .panel-head { margin-block-end: 17px; padding-block-end: 14px; }
 }
@@ -270,6 +270,7 @@ dialog::backdrop { background: #14242d9c; }
     </div>
   </header>
   <section class="overview" aria-label="סיכום המחקר">
+    <div class="stat"><span class="stat-label">תקציב רכישה</span><span class="stat-value"><bdi dir="ltr" id="summary-budget">—</bdi></span></div>
     <div class="stat"><span class="stat-label">טווח רכישה לעסקה</span><span class="stat-value"><bdi dir="ltr" id="summary-purchase">—</bdi></span></div>
     <div class="stat"><span class="stat-label">טווח ריטייל לחיפוש</span><span class="stat-value"><bdi dir="ltr" id="summary-retail">—</bdi></span></div>
     <div class="stat"><span class="stat-label">הצעת יעד</span><span class="stat-value"><bdi dir="ltr" id="summary-offer">—</bdi></span></div>
@@ -526,6 +527,7 @@ function selectField(key, label, items, selected, empty, description) {
 function renderValues() {
   const m = metrics();
   const values = {
+    "summary-budget": priced(state.budget, enteredMoney),
     "summary-purchase": range(m.purchaseLow, m.purchaseHigh),
     "summary-retail": range(m.retailLow, m.retailHigh),
     "summary-offer": priced(m.offer),
