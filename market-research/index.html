@@ -334,6 +334,17 @@ const steps = [
   ["הצעת רכישה", "Offer", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי הריטייל הנמוך להצעה לפי הריטייל הממוצע."]
 ];
 const decisions = ["מועמד", "לבדיקה", "נפסל", "כן", "לא"];
+const stateOptions = [
+  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado",
+  "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho",
+  "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana",
+  "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi",
+  "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+  "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma",
+  "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
+  "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
+  "West Virginia", "Wisconsin", "Wyoming"
+].map(name => [name, name]);
 const money = new Intl.NumberFormat("en-US", {
   style:"currency", currency:"USD", maximumFractionDigits:0
 });
@@ -517,11 +528,20 @@ function result(title, rows) {
     </dl></div>`;
 }
 
-function selectField(key, label, items, selected, empty, description) {
-  return `<label class="field" for="f-${key}"><span>${label}</span><select id="f-${key}" name="${key}" ${description ? `aria-describedby="${description}"` : ""}>
+function selectField(key, label, items, selected, empty, {description, required = false} = {}) {
+  const describedBy = [description, required ? `${key}-error` : null].filter(Boolean).join(" ");
+  return `<div class="field"><label for="f-${key}">${label}${required ? ' <span class="required-text" aria-hidden="true">(חובה)</span>' : ""}</label>
+  <select id="f-${key}" name="${key}" ${required ? "required" : ""} ${describedBy ? `aria-describedby="${describedBy}"` : ""}>
     <option value="">${empty}</option>
     ${items.map(([value, text]) => `<option value="${safe(value)}"${selected === value ? " selected" : ""}>${safe(text)}</option>`).join("")}
-  </select></label>`;
+  </select>${required ? `<span class="error" id="${key}-error" hidden></span>` : ""}</div>`;
+}
+
+function countyStateField(region) {
+  const options = region && !stateOptions.some(([value]) => value === region)
+    ? [[region, `${region} (ערך שמור)`], ...stateOptions]
+    : stateOptions;
+  return selectField("region", "מדינה", options, region, "בחירת מדינה", {required:true});
 }
 
 function renderValues() {
@@ -622,7 +642,7 @@ function renderStep() {
     case 4: {
       const m = metrics();
       content = `<div class="layout"><div class="fields">
-        ${selectField("market", "מיקרו־מרקט להשוואה", [...m.groups].map(([key, group]) => [key, group.label]), m.selected, "בחירת אזור", "offer-hint")}
+        ${selectField("market", "מיקרו־מרקט להשוואה", [...m.groups].map(([key, group]) => [key, group.label]), m.selected, "בחירת אזור", {description:"offer-hint"})}
         ${ratioField()}
         ${result("מחירי ריטייל בתשלומים", [["מחיר נמוך","market-low"], ["מחיר ממוצע","market-average"]])}
         <p class="hint" id="offer-hint"></p>
@@ -657,7 +677,7 @@ function openEditor(index, trigger) {
   const places = [...state.counties, ...state.listings];
   const options = key => [...new Set(places.map(item => item[key]).filter(Boolean))];
   $("editor-fields").innerHTML = `<div class="pair">
-    ${field("region", "מדינה", record.region, {required:true, list:options("region")})}
+    ${listingMode ? field("region", "מדינה", record.region, {required:true, list:options("region")}) : countyStateField(record.region)}
     ${field("county", "מחוז", record.county, {required:true, list:options("county")})}
   </div>` + (listingMode ? `
     <div class="pair">
