@@ -112,9 +112,7 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
   font-weight: 600;
 }
 .step[aria-current] .step-num { background: var(--green); border-color: var(--green); color: white; }
-.step-copy { flex: 1; min-inline-size: 0; line-height: 1.4; }
-.step b { display: block; font-size: 16px; font-weight: 650; }
-.step small { display: block; font-size: 12px; color: var(--muted); }
+.step-copy { flex: 1; min-inline-size: 0; line-height: 1.4; font-size: 16px; font-weight: 650; }
 .side-footer { margin-block-start: auto; padding-block-start: 32px; }
 .backup-actions { border-block-start: 1px solid var(--line); padding-block-start: 14px; }
 .guide {
@@ -391,7 +389,7 @@ dialog::backdrop { background: #122a24a1; }
   .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stat { padding-block: 12px; gap: 4px; }
   .hero-photo { inline-size: 85%; }
-  .step b { font-size: 15px; }
+  .step-copy { font-size: 15px; }
   .step[aria-current]::after { display: none; }
   .hero::after { background: linear-gradient(var(--overlay-angle), #fbefd7 19%, #fbefd7f2 36%, transparent 70%); }
   .panel-head { flex-wrap: wrap; }
@@ -419,14 +417,13 @@ dialog::backdrop { background: #122a24a1; }
   }
   .brand { padding: 0; border: 0; gap: 7px; }
   .brand strong { font-size: 21px; }
-  .brand small, .nav-title, .step small, .step[aria-current]::after { display: none; }
+  .brand small, .nav-title, .step[aria-current]::after { display: none; }
   .mark { inline-size: 33px; block-size: 33px; border-radius: 10px; }
   .mark .icon { inline-size: 22px; block-size: 22px; }
   .nav { grid-column: 1/-1; grid-row: 2; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .step { flex-direction: column; justify-content: flex-start; gap: 5px; padding-block: 6px; padding-inline: 2px; border-radius: 9px; text-align: center; }
   .step-num { inline-size: 24px; block-size: 24px; font-size: 13px; }
-  .step-copy { flex: none; inline-size: 100%; overflow-wrap: anywhere; }
-  .step b { font-size: 12px; line-height: 1.25; }
+  .step-copy { flex: none; inline-size: 100%; overflow-wrap: anywhere; font-size: 12px; line-height: 1.25; }
   .side-footer { display: contents; }
   .side-actions, .backup-actions { display: flex; border: 0; padding: 0; }
   .side-actions { grid-row: 1; grid-column: 2; }
@@ -481,7 +478,7 @@ dialog::backdrop { background: #122a24a1; }
   .hero-photo { block-size: 108px; }
   .stat { padding-inline: 8px; }
   .sidebar { padding-inline: 10px; gap: 7px; }
-  .step b { font-size: 11px; }
+  .step-copy { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   button, input, select, textarea { transition: none; }
@@ -798,11 +795,11 @@ try {
 }
 
 const steps = [
-  ["התאמה לתקציב", "Financial Fit", "הגדירו את תקציב הרכישה ואת טווח מספר הקרקעות כדי לחשב מחיר רכישה לעסקה."],
-  ["טווח ריטייל", "Retail Target", "יחס הרכישה הוא החלק ממחיר הריטייל שאתם מוכנים לשלם. הוא משמש לחישוב טווח החיפוש והצעת הרכישה."],
-  ["הוכחת שוק", "Market Proof", "תעדו את מספר המודעות בטווח המחירים ואת מספר המוכרים השונים בכל מחוז."],
-  ["מיקרו־מרקט", "Micro Market", "רכזו מודעות לפי מדינה, מחוז ו־Book או אזור. מחיר בתשלומים מחושב ממקדמה, תשלום חודשי ומספר חודשים."],
-  ["הצעת רכישה", "Offer", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי הריטייל הנמוך להצעה לפי הריטייל הממוצע."]
+  ["התאמה לתקציב", "הגדירו את תקציב הרכישה ואת טווח מספר הקרקעות כדי לחשב מחיר רכישה לעסקה."],
+  ["טווח ריטייל", "יחס הרכישה הוא החלק ממחיר הריטייל שאתם מוכנים לשלם. הוא משמש לחישוב טווח החיפוש והצעת הרכישה."],
+  ["הוכחת שוק", "תעדו את מספר המודעות בטווח המחירים ואת מספר המוכרים השונים בכל מחוז."],
+  ["מיקרו־מרקט", "רכזו מודעות לפי מדינה, מחוז ו־Book או אזור. מחיר בתשלומים מחושב ממקדמה, תשלום חודשי ומספר חודשים."],
+  ["הצעת רכישה", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי הריטייל הנמוך להצעה לפי הריטייל הממוצע."]
 ];
 const decisions = ["מועמד", "לבדיקה", "נפסל", "כן", "לא"];
 const stateOptions = [
@@ -1115,7 +1112,7 @@ function renderStep() {
   $("step-progress").innerHTML = steps.map((_, index) => index <= step ? '<i class="reached"></i>' : '<i></i>').join("");
   $("panel-title").textContent = steps[step][0];
   const description = $("step-description");
-  description.textContent = steps[step][2];
+  description.textContent = steps[step][1];
   $("result-announcement").textContent = "";
   $("previous").hidden = step === 0;
   $("next").hidden = step === steps.length - 1;
@@ -1271,8 +1268,8 @@ $("editor").addEventListener("cancel", event => {
   closeEditor();
 });
 
-$("nav").innerHTML = steps.map(([label, english], index) => `<button class="step" type="button" data-step="${index}">
-  <span class="step-num" aria-hidden="true">${index + 1}</span><span class="step-copy"><b>${label}</b><small lang="en"><bdi dir="ltr">${english}</bdi></small></span>
+$("nav").innerHTML = steps.map(([label], index) => `<button class="step" type="button" data-step="${index}">
+  <span class="step-num" aria-hidden="true">${index + 1}</span><b class="step-copy">${label}</b>
 </button>`).join("");
 $("nav").addEventListener("click", event => {
   const button = event.target.closest("[data-step]");
