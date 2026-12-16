@@ -683,11 +683,11 @@ SOFTWARE.
         <button class="guide" id="new-research" type="button" title="מחקר חדש">
           <span class="icon" aria-hidden="true"></span><span class="action-name">מחקר חדש</span>
         </button>
-        <button class="guide" id="backup-save" type="button" title="שמירת מידע">
-          <span class="icon" aria-hidden="true"></span><span class="action-name">שמירת מידע</span>
+        <button class="guide" id="backup-save" type="button" title="שמירת מחקר">
+          <span class="icon" aria-hidden="true"></span><span class="action-name">שמירת מחקר</span>
         </button>
-        <button class="guide" id="backup-load" type="button" title="טעינת מידע">
-          <span class="icon" aria-hidden="true"></span><span class="action-name">טעינת מידע</span>
+        <button class="guide" id="backup-load" type="button" title="טעינת מחקר">
+          <span class="icon" aria-hidden="true"></span><span class="action-name">טעינת מחקר</span>
         </button>
         <input id="backup-file" type="file" accept=".json,application/json" hidden>
       </div>
@@ -892,7 +892,7 @@ function replaceResearch(research, message) {
 }
 
 function startNewResearch() {
-  if (!window.confirm("להתחיל מחקר חדש? כל נתוני המחקר הנוכחי יימחקו מהדפדפן. כדי לשמור עותק, בחרו בביטול ואז ב״שמירת מידע״.")) return;
+  if (!window.confirm("להתחיל מחקר חדש? כל נתוני המחקר הנוכחי יימחקו מהדפדפן. כדי לשמור עותק, בחרו בביטול ואז ב״שמירת מחקר״.")) return;
   replaceResearch(structuredClone(defaults), "נוצר מחקר חדש");
   $("f-budget").focus();
 }
