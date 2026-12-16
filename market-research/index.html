@@ -130,6 +130,7 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
   border-radius: 10px;
 }
 .guide .icon { color: var(--muted); }
+#new-research .icon { --symbol: var(--icon-Plus); }
 #backup-save .icon { --symbol: var(--icon-Download); }
 #backup-load .icon { --symbol: var(--icon-Upload); }
 #guide-button .icon { --symbol: var(--icon-BookOpen); }
@@ -473,6 +474,8 @@ dialog::backdrop { background: #122a24a1; }
   .hero-photo { mask-image: linear-gradient(180deg, transparent, black 22%); }
 }
 @media (max-width: 380px) {
+  .brand strong { font-size: 18px; }
+  .mark { inline-size: 28px; block-size: 28px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .hero p { font-size: 13px; }
   .hero-photo { block-size: 108px; }
@@ -679,7 +682,10 @@ SOFTWARE.
   <nav class="nav" aria-label="שלבי מחקר השוק" id="nav"></nav>
   <div class="side-footer">
     <div class="side-actions">
-      <div class="backup-actions" role="group" aria-label="שמירה וטעינת מידע">
+      <div class="backup-actions" role="group" aria-label="ניהול המחקר">
+        <button class="guide" id="new-research" type="button" title="מחקר חדש">
+          <span class="icon" aria-hidden="true"></span><span class="action-name">מחקר חדש</span>
+        </button>
         <button class="guide" id="backup-save" type="button" title="שמירת מידע">
           <span class="icon" aria-hidden="true"></span><span class="action-name">שמירת מידע</span>
         </button>
@@ -881,6 +887,19 @@ function backupState(data) {
   return {budget, minimum, maximum, ratio, counties, listings, market, step};
 }
 
+function replaceResearch(research, message) {
+  state = research;
+  $("editor-fields").replaceChildren();
+  renderStep();
+  persist(message);
+}
+
+function startNewResearch() {
+  if (!window.confirm("להתחיל מחקר חדש? כל נתוני המחקר הנוכחי יימחקו מהדפדפן. כדי לשמור עותק, בחרו בביטול ואז ב״שמירת מידע״.")) return;
+  replaceResearch(structuredClone(defaults), "נוצר מחקר חדש");
+  $("f-budget").focus();
+}
+
 async function loadBackup(event) {
   const input = event.currentTarget;
   const file = input.files[0];
@@ -897,9 +916,7 @@ async function loadBackup(event) {
     return;
   }
   if (!window.confirm("טעינת הקובץ תחליף את המידע הנוכחי. להמשיך?")) return;
-  state = restored;
-  renderStep();
-  persist("המידע נטען מהקובץ");
+  replaceResearch(restored, "המידע נטען מהקובץ");
 }
 
 function terms(listing) {
@@ -1318,6 +1335,7 @@ $("guide-button").addEventListener("click", () => {
   $("guide-title").focus();
 });
 $("guide-dialog").addEventListener("close", () => $("guide-button").focus());
+$("new-research").addEventListener("click", startNewResearch);
 $("backup-save").addEventListener("click", saveBackup);
 $("backup-load").addEventListener("click", () => $("backup-file").click());
 $("backup-file").addEventListener("change", loadBackup);
