@@ -86,10 +86,10 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
 .step {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 8px;
   inline-size: 100%;
   min-block-size: 65px;
-  padding-inline: 12px;
+  padding-inline: 10px 6px;
   padding-block: 8px;
   border-radius: 12px;
   text-align: start;
@@ -888,7 +888,7 @@ SOFTWARE.
     <div class="stat">
       <div class="stat-name">
         <span class="stat-icon" aria-hidden="true"><span class="icon"></span></span>
-        <span class="stat-label">טווח ריטייל לחיפוש</span>
+        <span class="stat-label">טווח מחירי קרקעות לחיפוש</span>
       </div>
       <span class="stat-value"><bdi dir="ltr" id="summary-retail">—</bdi></span>
     </div>
@@ -931,7 +931,7 @@ SOFTWARE.
   <div class="dialog-head"><h2 id="guide-title" tabindex="-1">מדריך השיטה</h2><button type="button" class="close" data-close="guide-dialog" aria-label="סגירה">×</button></div>
   <ol class="guide-list">
     <li><b>הגדרת תקציב</b>הגדירו כמה תוכלו לשלם לעסקה לפני בחירת מחוז.</li>
-    <li><b>טווח ריטייל</b>חפשו שווקים שבהם מחירי המודעות מתאימים למודל הרכישה.</li>
+    <li><b>טווח מחירי קרקעות</b>חפשו שווקים שבהם מחירי המודעות מתאימים למודל הרכישה.</li>
     <li><b>הוכחת שוק</b>בדקו את כמות המודעות ואת מספר המוכרים השונים. 10–15 מודעות הן אינדיקציה לפעילות.</li>
     <li><b>ניתוח שוק</b>חפשו אזור עם פעילות חוזרת בתוך המחוז. אפשר להיעזר ב־<bdi lang="en">Book Number</bdi> לזיהוי האזור.</li>
     <li><b>הצעת רכישה</b>יחס רכישה של 25% הוא נקודת פתיחה. התאימו אותו לשוק, לסיכון ולמרווח הרצוי.</li>
@@ -960,7 +960,7 @@ try {
 
 const steps = [
   ["הגדרת תקציב", "הגדירו את תקציב הרכישה ואת טווח מספר הקרקעות כדי לחשב מחיר רכישה לעסקה."],
-  ["טווח ריטייל", "יחס הרכישה הוא החלק ממחיר הריטייל שאתם מוכנים לשלם. הוא משמש לחישוב טווח החיפוש והצעת הרכישה."],
+  ["טווח מחירי קרקעות", "יחס הרכישה הוא החלק ממחיר הריטייל שאתם מוכנים לשלם. הוא משמש לחישוב טווח החיפוש והצעת הרכישה."],
   ["הוכחת שוק", "תעדו בכל מחוז את מספר המודעות בטווח המחירים ואת רשימת המוכרים. מספר המוכרים מחושב אוטומטית."],
   ["ניתוח שוק", "רכזו מודעות לפי מדינה, מחוז ו־Book או אזור. מחיר בתשלומים מחושב ממקדמה, תשלום חודשי ומספר חודשים."],
   ["הצעת רכישה", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי הריטייל הנמוך להצעה לפי הריטייל הממוצע."]
@@ -1494,7 +1494,7 @@ function renderStep() {
     case 1:
       content = `<div class="layout"><div>
         ${ratioField("יחס של 25% מחלק את מחיר הרכישה ב־0.25, כלומר מכפיל אותו ב־4.")}
-      </div>${result("טווח ריטייל לחיפוש", [["מחיר ריטייל מינימלי","retail-low"], ["מחיר ריטייל מקסימלי","retail-high"]])}</div>
+      </div>${result("טווח מחירי קרקעות לחיפוש", [["מחיר ריטייל מינימלי","retail-low"], ["מחיר ריטייל מקסימלי","retail-high"]])}</div>
       <section class="retail-search" id="retail-search" aria-labelledby="retail-search-title" hidden>
         <h3 id="retail-search-title">חיפוש קרקעות בטווח המחירים</h3>
         <span class="sr-only" id="retail-new-tab">הקישור נפתח בלשונית חדשה</span>
@@ -1651,7 +1651,7 @@ $("step-content").addEventListener("change", ({target}) => {
   const error = fieldError(target) || ($("f-maximum") ? maximumError() : "");
   const resultInfo = {
     0: ["summary-purchase", "טווח רכישה לעסקה"],
-    1: ["summary-retail", "טווח ריטייל לחיפוש"],
+    1: ["summary-retail", "טווח מחירי קרקעות לחיפוש"],
     4: ["summary-offer", "הצעת יעד"]
   };
   const [id, label] = resultInfo[state.step];
