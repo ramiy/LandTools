@@ -234,8 +234,14 @@ main {
 .panel-head p { margin-block-start: 6px; color: var(--muted); }
 .section-kicker { display: flex; align-items: center; gap: 13px; margin-block-end: 10px; font-size: 14px; font-weight: 600; color: var(--green); }
 .progress { display: flex; gap: 4px; }
-.progress i { inline-size: 24px; block-size: 5px; border-radius: 3px; background: #dde6e0; }
-.progress .reached { background: var(--green); }
+.progress button { display: grid; align-items: center; inline-size: 24px; block-size: 28px; border-radius: 4px; }
+.progress button::before { content: ""; block-size: 5px; border-radius: 3px; background: #81938a; }
+.progress .reached::before { background: var(--green); }
+.progress button:is(:hover, :focus-visible)::before { block-size: 9px; background: var(--forest); }
+@media (forced-colors: active) {
+  .progress button::before { border: 1px solid ButtonText; }
+  .progress button[aria-current]::before { border: 3px solid Highlight; }
+}
 .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: clamp(20px, 3vi, 44px); }
 .fields { display: grid; gap: 18px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
@@ -1005,7 +1011,7 @@ SOFTWARE.
       <div>
         <div class="section-kicker">
           <span id="step-label"></span>
-          <span class="progress" id="step-progress" aria-hidden="true"></span>
+          <nav class="progress" id="step-progress" aria-label="מעבר מהיר בין שלבי המחקר"></nav>
         </div>
         <h2 id="panel-title" tabindex="-1" aria-describedby="step-label step-description"></h2>
         <p id="step-description"></p>
@@ -1865,7 +1871,11 @@ function renderStep() {
   tableObserver.disconnect();
   const step = state.step;
   $("step-label").textContent = `שלב ${step + 1} מתוך ${steps.length}`;
-  $("step-progress").innerHTML = steps.map((_, index) => index <= step ? '<i class="reached"></i>' : '<i></i>').join("");
+  progressButtons.forEach((button, index) => {
+    button.classList.toggle("reached", index <= step);
+    if (index === step) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
   $("panel-title").textContent = steps[step][0];
   const description = $("step-description");
   description.textContent = steps[step][1];
@@ -2046,6 +2056,16 @@ $("editor").addEventListener("cancel", event => {
   event.preventDefault();
   closeEditor();
 });
+
+const progressButtons = steps.map(([label], index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = `שלב ${index + 1} – ${label}`;
+  button.setAttribute("aria-label", button.title);
+  button.addEventListener("click", () => goTo(index));
+  return button;
+});
+$("step-progress").append(...progressButtons);
 
 $("nav").innerHTML = steps.map(([label], index) => `<button class="step" type="button" data-step="${index}">
   <span class="step-num" aria-hidden="true">${index + 1}</span><b class="step-copy">${label}</b>
