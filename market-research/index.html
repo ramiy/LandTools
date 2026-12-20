@@ -506,7 +506,30 @@ td .choice[data-code] { direction: ltr; }
 @media (min-width: 641px) and (max-width: 1200px) {
   .listing-table :is(th, td) { padding-inline: 6px; }
   .listing-table td:nth-child(2) { min-inline-size: 7.25em; }
+  .listing-table [data-sort] { padding-inline: 5px; gap: 3px; }
 }
+@media (min-width: 641px) {
+  td:first-child { min-inline-size: 145px; }
+}
+th:has([data-sort]) { padding: 0; }
+.listing-table th:has([data-sort]) { padding-inline: 0; }
+[data-sort] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 9px;
+  text-align: start;
+  overflow-wrap: normal;
+}
+[data-sort]::after { content: "↕" / ""; font-size: 16px; color: var(--muted); }
+th[aria-sort], [data-sort]:hover { color: var(--green); background: #dceee4; }
+th[aria-sort="ascending"] [data-sort]::after { content: "↑" / ""; color: inherit; }
+th[aria-sort="descending"] [data-sort]::after { content: "↓" / ""; color: inherit; }
+[data-sort]:focus-visible { outline-offset: -3px; }
+.mobile-sort { display: none; }
 th:last-child, td:last-child { text-align: center; }
 tbody tr:hover { background: #fafcfb; }
 [data-edit] { white-space: nowrap; gap: 6px; padding-inline: 8px; font-size: 14px; }
@@ -628,7 +651,10 @@ dialog::backdrop { background: #122a24a1; }
 @media (max-width: 640px) {
   .table-wrap { overflow: visible; border: 0; }
   table, .listing-table, tbody { display: block; min-inline-size: 0; }
-  thead { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+  thead { display: none; }
+  .mobile-sort { display: flex; gap: 8px; align-items: end; margin-block-end: 14px; }
+  .mobile-sort .field { flex: 1; }
+  .mobile-sort .btn { min-block-size: 46px; background: var(--tint); color: var(--green); }
   tbody tr { display: grid; padding-inline: 13px; padding-block: 6px; border: 1px solid var(--line); border-radius: 11px; }
   tbody tr + tr { margin-block-start: 12px; }
   td { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-inline-size: none; padding-inline: 0; padding-block: 7px; }
@@ -1098,6 +1124,7 @@ function backupState(data) {
 }
 
 function replaceResearch(research, message) {
+  tableSort.clear();
   state = research;
   $("editor-fields").replaceChildren();
   renderStep();
@@ -1472,6 +1499,51 @@ function decisionChip(value) {
   return `<span class="chip ${tone}">${safe(value)}</span>`;
 }
 
+// Sorting is a view preference. Keep source indices for editing and backups.
+const tableSort = new Map();
+const compareText = new Intl.Collator("he", {numeric:true, sensitivity:"base"});
+
+function sortValue(record, key) {
+  if (key === "region") return locationLabel(record.region).label;
+  if (key === "terms") return terms(record);
+  if (key === "size") {
+    const size = parseFloat(String(record.size).replace(/,/g, ""));
+    if (number(size)) return size;
+  }
+  return record[key];
+}
+
+function sortedRows(records, sort) {
+  const rows = records.map((record, index) => ({record, index}));
+  if (!sort) return rows;
+  for (const row of rows) row.value = sortValue(row.record, sort.key);
+  return rows.sort(({value:a}, {value:b}) => {
+    const emptyA = a == null || a === "";
+    const emptyB = b == null || b === "";
+    if (emptyA || emptyB) return Number(emptyA) - Number(emptyB);
+    if (number(a) !== number(b)) return number(a) ? -1 : 1;
+    const difference = number(a) ? a - b : compareText.compare(a, b);
+    return sort.descending ? -difference : difference;
+  });
+}
+
+function changeSort(key, focusSelector, toggle = false) {
+  const current = tableSort.get(state.step);
+  const scroll = $("step-content").querySelector(".table-wrap").scrollLeft;
+  if (key) {
+    const descending = toggle && current?.key === key && !current.descending;
+    tableSort.set(state.step, {key, descending});
+  } else tableSort.delete(state.step);
+  renderStep();
+  const wrap = $("step-content").querySelector(".table-wrap");
+  wrap.scrollLeft = scroll;
+  $("step-content").querySelector(focusSelector).focus({preventScroll:true});
+  const header = wrap.querySelector("th[aria-sort]");
+  $("result-announcement").textContent = header
+    ? `מיון לפי ${header.textContent.trim()} בסדר ${tableSort.get(state.step).descending ? "יורד" : "עולה"}`
+    : "סדר ההוספה";
+}
+
 function recordTable(listingMode) {
   const records = listingMode ? state.listings : state.counties;
   if (!records.length) {
@@ -1483,10 +1555,21 @@ function recordTable(listingMode) {
   const labels = listingMode
     ? ["מדינה", "מחוז", '<bdi lang="en">Book</bdi> / אזור', "סוחר", "גודל", "מחיר מזומן", "מחיר בתשלומים"]
     : ["מדינה", "מחוז", "מודעות בטווח", "מוכרים שונים", "החלטה"];
-  return `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}">
+  const keys = listingMode
+    ? ["region", "county", "area", "seller", "size", "cash", "terms"]
+    : ["region", "county", "ads", "sellers", "decision"];
+  const sort = tableSort.get(state.step);
+  const direction = sort?.descending ? "descending" : "ascending";
+  const choices = keys.map((key, i) => [key, key === "area" ? "Book / אזור" : labels[i]]);
+  return `<div class="mobile-sort">
+    ${selectField("sort", "מיון לפי", choices, sort?.key, "סדר ההוספה")}
+    ${sort ? `<button type="button" class="btn" id="sort-direction" aria-label="שינוי כיוון המיון, כעת בסדר ${sort.descending ? "יורד" : "עולה"}">${sort.descending ? "יורד ↓" : "עולה ↑"}</button>` : ""}
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="${label}">
     <table role="table" class="${listingMode ? "listing-table" : ""}"><caption class="sr-only">${label}</caption>
-    <thead role="rowgroup"><tr role="row">${labels.map(column => `<th role="columnheader" scope="col">${column}</th>`).join("")}<th role="columnheader" scope="col">פעולות</th></tr></thead>
-    <tbody role="rowgroup">${records.map((record, index) => {
+    <thead role="rowgroup"><tr role="row">${labels.map((column, i) => `
+      <th role="columnheader" scope="col"${sort?.key === keys[i] ? ` aria-sort="${direction}"` : ""}><button type="button" data-sort="${keys[i]}" title="מיון לפי ${choices[i][1]}"><span>${column}</span></button></th>`).join("")}<th role="columnheader" scope="col">פעולות</th></tr></thead>
+    <tbody role="rowgroup">${sortedRows(records, sort).map(({record, index}) => {
       const cells = listingMode
         ? [stateCell(record.region), safe(record.county), safe(record.area),
           safe(record.seller || "—"), `<bdi>${safe(record.size || "—")}</bdi>`, `<bdi dir="ltr">${priced(record.cash, enteredMoney)}</bdi>`, `<bdi dir="ltr">${priced(terms(record))}</bdi>`]
@@ -1495,7 +1578,7 @@ function recordTable(listingMode) {
       const descriptor = listingMode ? [record.area, record.county, record.seller].filter(Boolean).join(", ")
         : [record.county, record.region].join(", ");
       return `<tr role="row">${cells.map((cell, column) => `
-        <td role="cell"><span class="cell-label" aria-hidden="true">${labels[column]}</span><span>${cell}</span></td>`).join("")}
+        <td role="cell"><span class="cell-label">${labels[column]}</span><span>${cell}</span></td>`).join("")}
         <td role="cell"><button class="btn tertiary" type="button" data-edit="${index}" aria-label="עריכה של ${safe(descriptor)}"><span class="icon" aria-hidden="true"></span>עריכה</button></td></tr>`;
     }).join("")}</tbody></table></div>`;
 }
@@ -1712,6 +1795,7 @@ $("step-content").addEventListener("input", event => {
   persist();
 });
 $("step-content").addEventListener("change", ({target}) => {
+  if (target.id === "f-sort") return changeSort(target.value, "#f-sort");
   if (!["budget","minimum","maximum","ratio","market"].includes(target.name)) return;
   const error = fieldError(target) || ($("f-maximum") ? maximumError() : "");
   const resultInfo = {
@@ -1726,6 +1810,9 @@ $("step-content").addEventListener("change", ({target}) => {
     : `${label} ${value}`);
 });
 $("step-content").addEventListener("click", event => {
+  const header = event.target.closest("[data-sort]");
+  if (header) return changeSort(header.dataset.sort, `[data-sort="${header.dataset.sort}"]`, true);
+  if (event.target.closest("#sort-direction")) return changeSort(tableSort.get(state.step).key, "#sort-direction", true);
   const countButton = event.target.closest("[data-count]");
   if (countButton) {
     const input = countButton.parentElement.querySelector("input");
