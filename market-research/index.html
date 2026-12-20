@@ -379,7 +379,7 @@ selectedcontent .choice[data-code]::before { color: white; background: var(--gre
   .choice[data-code]::before { border: 1px solid ButtonText; }
 }
 @media (max-width: 540px) {
-  #editor-fields > .pair:first-child { grid-template-columns: minmax(0, 1fr); }
+  #editor-fields > .location-fields { grid-template-columns: minmax(0, 1fr); }
 }
 .input-unit { display: block; position: relative; }
 .input-unit .unit {
@@ -1075,6 +1075,7 @@ function backupState(data) {
     && (value.sellerList === undefined || text(value.sellerList))
     && (value.decision === "" || decisions.includes(value.decision));
   const listing = value => place(value) && required(value.area) && text(value.seller)
+    && (value.url === undefined || text(value.url))
     && text(value.size) && amount(value.cash) && amount(value.deposit)
     && amount(value.monthly) && whole(value.months);
   if (!saved || !optional(positive)(saved.budget) || !optional(integer)(saved.minimum)
@@ -1163,6 +1164,7 @@ function metrics() {
 function field(key, label, value, {type = "text", min, max, step, unit, counter, required = false, hint, list} = {}) {
   const description = [`${key}-error`, hint ? `${key}-hint` : null].filter(Boolean).join(" ");
   const input = `<input id="f-${key}" name="${key}" type="${type}" value="${safe(value)}"
+    ${type === "url" ? 'dir="ltr" spellcheck="false"' : ""}
     ${min === undefined ? "" : `min="${min}"`} ${max === undefined ? "" : `max="${max}"`}
     ${step === undefined ? "" : `step="${step}"`} ${required ? "required" : ""}
     ${list ? `list="${key}-options"` : ""} aria-describedby="${description}">`;
@@ -1189,6 +1191,9 @@ function numberField(key, label, value, options = {}) {
 function fieldError(control) {
   const validity = control.validity;
   if ((control.required || control.getAttribute("aria-required") === "true") && !control.value.trim()) return "יש למלא את השדה.";
+  if (control.type === "url" && control.value && (validity.typeMismatch || !/^https?:\/\//i.test(control.value))) {
+    return "יש להזין קישור תקין שמתחיל ב־https:// או ב־http://.";
+  }
   if (validity.badInput) return "יש להזין מספר.";
   if (validity.rangeUnderflow) return `יש להזין ערך של ${control.min} לפחות.`;
   if (validity.rangeOverflow) return `יש להזין ערך של ${control.max} לכל היותר.`;
@@ -1547,7 +1552,9 @@ function openEditor(index, trigger) {
     : editingExisting ? "עריכת מחוז" : "הוספת מחוז";
   $("delete-record").hidden = !editingExisting;
   const countyOptions = [...new Set([...state.counties, ...state.listings].map(item => item.county).filter(Boolean))];
-  $("editor-fields").innerHTML = `<div class="pair">
+  $("editor-fields").innerHTML = `
+  ${listingMode ? field("url", "קישור למודעה", record.url, {type:"url"}) : ""}
+  <div class="pair location-fields">
     ${usStateField(record.region)}
     ${field("county", "מחוז", record.county, {required:true, list:countyOptions})}
   </div>` + (listingMode ? `
@@ -1576,7 +1583,7 @@ function openEditor(index, trigger) {
     ${selectField("decision", "החלטה", decisions.map(value => [value, value]), record.decision, "בחירת החלטה")}`);
   $("editor-fields").querySelectorAll(".picker").forEach(setupPicker);
   $("editor").showModal();
-  $("f-region").focus();
+  $(listingMode ? "f-url" : "f-region").focus();
 }
 
 function closeEditor(focusTarget = editing.returnFocus) {
