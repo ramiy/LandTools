@@ -433,6 +433,29 @@ selectedcontent .choice[data-code]::before { color: white; background: var(--gre
 .fields .result { background: #f1f6f3; color: var(--ink); }
 .fields .result dt, .fields .result .icon { color: var(--green); }
 .fields .result dl div + div { border-color: var(--line); }
+.retail-search { margin-block-start: 22px; }
+.retail-search h3 { font-size: 16px; font-weight: 600; margin-block-end: 10px; }
+.retail-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.retail-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-block-size: 46px;
+  padding-block: 9px;
+  padding-inline: 12px;
+  border: 1px solid #abcabc;
+  border-radius: 10px;
+  background: #f1f8f4;
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+}
+.retail-links a:is(:hover, :focus-visible) { background: var(--tint); border-color: var(--green); text-decoration: underline; }
+.retail-links svg { inline-size: 17px; block-size: 17px; flex: none; }
+@media (max-width: 540px) {
+  .retail-links { grid-template-columns: 1fr; gap: 8px; }
+}
 .hint { margin-block-start: 6px; color: var(--muted); font-size: 14px; }
 .error { color: var(--error); font-size: 14px; }
 .panel-foot { display: flex; align-items: center; gap: 8px; margin-block-start: 27px; padding-block-start: 20px; border-block-start: 1px solid var(--line); }
@@ -1333,6 +1356,31 @@ function usStateField(region) {
   return selectField("region", "מדינה", options, region, "בחירת מדינה", {required:true});
 }
 
+function updateRetailSearch(low, high) {
+  const section = $("retail-search");
+  if (!section) return;
+  section.hidden = !number(low) || !number(high);
+  const links = $("retail-links");
+  if (section.hidden) {
+    links.replaceChildren();
+    return;
+  }
+  const min = Math.round(low);
+  const max = Math.round(high);
+  const searches = [
+    ["Landmodo", `https://www.landmodo.com/properties?price=${min}%3B${max}`],
+    ["Land.com", `https://www.land.com/United-States/all-land/${min}-${max}/`],
+    ["LandSearch", `https://www.landsearch.com/properties/filter/price[max]=${max},price[min]=${min}`]
+  ];
+  links.innerHTML = searches.map(([site, url]) => `
+    <a href="${url}" dir="ltr" target="_blank" rel="noopener noreferrer" aria-describedby="retail-new-tab">
+      <span lang="en">${site}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 3h7v7m0-7L10 14m8-1v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      </svg>
+    </a>`).join("");
+}
+
 function renderValues() {
   const m = metrics();
   const values = {
@@ -1349,6 +1397,7 @@ function renderValues() {
     const node = $(id);
     if (node && node.textContent !== value) node.textContent = value;
   }
+  updateRetailSearch(m.retailLow, m.retailHigh);
   if ($("f-maximum")) {
     showFieldError($("f-maximum"), maximumError());
     for (const counter of document.querySelectorAll(".counter")) {
@@ -1438,7 +1487,12 @@ function renderStep() {
     case 1:
       content = `<div class="layout"><div>
         ${ratioField("יחס של 25% מחלק את מחיר הרכישה ב־0.25, כלומר מכפיל אותו ב־4.")}
-      </div>${result("טווח ריטייל לחיפוש", [["ריטייל מינימלי","retail-low"], ["ריטייל מקסימלי","retail-high"]])}</div>`;
+      </div>${result("טווח ריטייל לחיפוש", [["מחיר ריטייל מינימלי","retail-low"], ["מחיר ריטייל מקסימלי","retail-high"]])}</div>
+      <section class="retail-search" id="retail-search" aria-labelledby="retail-search-title" hidden>
+        <h3 id="retail-search-title">חיפוש קרקעות בטווח המחירים</h3>
+        <span class="sr-only" id="retail-new-tab">הקישור נפתח בלשונית חדשה</span>
+        <div class="retail-links" id="retail-links"></div>
+      </section>`;
       break;
     case 2:
     case 3:
