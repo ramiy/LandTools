@@ -253,6 +253,16 @@ input, select, textarea, .picker {
   font-size: 16px;
 }
 textarea { resize: block; }
+input[type="url"]::placeholder { color: var(--muted); opacity: 1; }
+#f-interest:disabled {
+  background: #f1f6f3;
+  border-color: var(--line);
+  color: var(--forest);
+  -webkit-text-fill-color: currentColor;
+  font-weight: 600;
+  text-align: end;
+  opacity: 1;
+}
 input:hover, select:hover, textarea:hover, .picker:hover { border-color: var(--green); }
 select, .picker, .choice-row { text-align: start; }
 select:has(option:checked:dir(ltr)) { direction: ltr; }
@@ -1128,6 +1138,39 @@ function terms(listing) {
   return null;
 }
 
+const interestFields = ["cash", "deposit", "monthly", "months"];
+const interestFormat = new Intl.NumberFormat("en-US", {
+  style:"percent", minimumFractionDigits:2, maximumFractionDigits:2
+});
+
+function effectiveAnnualRate(cash, deposit, monthly, months) {
+  if (!positive(cash) || !number(deposit) || deposit < 0 || deposit >= cash ||
+      !positive(monthly) || !integer(months)) return null;
+  const principal = cash - deposit;
+  if (monthly * months === principal) return 0;
+
+  // Solve for the monthly rate at which the end-of-month payments
+  // have a present value equal to the balance after the down payment.
+  let low = -1;
+  let high = monthly / principal;
+  for (let i = 0; i < 80; i++) {
+    const rate = (low + high) / 2;
+    const factor = rate === 0 ? months : -Math.expm1(-months * Math.log1p(rate)) / rate;
+    if (monthly * factor > principal) low = rate;
+    else high = rate;
+  }
+  const annual = Math.expm1(12 * Math.log1p((low + high) / 2));
+  return number(annual) ? annual : null;
+}
+
+function updateInterest() {
+  const rate = effectiveAnnualRate(...interestFields.map(key => {
+    const input = $("f-" + key);
+    return input.validity.valid ? input.valueAsNumber : null;
+  }));
+  $("f-interest").value = rate === null ? "" : interestFormat.format(Math.abs(rate) < 0.00005 ? 0 : rate);
+}
+
 function marketGroups() {
   const groups = new Map();
   for (const listing of state.listings) {
@@ -1164,7 +1207,7 @@ function metrics() {
 function field(key, label, value, {type = "text", min, max, step, unit, counter, required = false, hint, list} = {}) {
   const description = [`${key}-error`, hint ? `${key}-hint` : null].filter(Boolean).join(" ");
   const input = `<input id="f-${key}" name="${key}" type="${type}" value="${safe(value)}"
-    ${type === "url" ? 'dir="ltr" spellcheck="false"' : ""}
+    ${type === "url" ? 'dir="ltr" placeholder="https://" spellcheck="false"' : ""}
     ${min === undefined ? "" : `min="${min}"`} ${max === undefined ? "" : `max="${max}"`}
     ${step === undefined ? "" : `step="${step}"`} ${required ? "required" : ""}
     ${list ? `list="${key}-options"` : ""} aria-describedby="${description}">`;
@@ -1513,7 +1556,8 @@ function renderStep() {
     case 4: {
       const m = metrics();
       content = `<div class="layout"><div class="fields">
-        ${selectField("market", "אזור להשוואה", [...m.groups].map(([key, group]) => [key, group.label, group.code]), m.selected, "בחירת אזור", {description:"offer-hint"})}
+        ${selectField("market", "אזור להשוואה", [...m.groups].map(([key, group]) =>
+          [key, `${group.label} (${count.format(group.total)})`, group.code]), m.selected, "בחירת אזור", {description:"offer-hint"})}
         ${ratioField()}
         ${result("מחירי קרקע בתשלומים", [["מחיר נמוך","market-low"], ["מחיר ממוצע","market-average"]])}
         <p class="hint" id="offer-hint"></p>
@@ -1572,7 +1616,14 @@ function openEditor(index, trigger) {
         ${numberField("deposit", "מקדמה ($)", record.deposit, {unit:"$"})}
         ${numberField("monthly", "תשלום חודשי ($)", record.monthly, {unit:"$"})}
       </div>
-      ${numberField("months", "מספר חודשי תשלום", record.months, {step:1})}
+      <div class="pair">
+        ${numberField("months", "מספר חודשי תשלום", record.months, {step:1})}
+        <div class="field">
+          <label for="f-interest">ריבית מחושבת</label>
+          <input id="f-interest" type="text" dir="ltr" disabled aria-describedby="interest-hint">
+        </div>
+      </div>
+      <p class="hint" id="interest-hint">הריבית השנתית האפקטיבית מחושבת על מחיר המזומן בניכוי המקדמה, בהנחה של תשלומים שווים בסוף כל חודש.</p>
     </fieldset>`
     : `${numberField("ads", "מספר מודעות בטווח", record.ads, {step:1})}
     <div class="field">
@@ -1582,6 +1633,7 @@ function openEditor(index, trigger) {
     </div>
     ${selectField("decision", "החלטה", decisions.map(value => [value, value]), record.decision, "בחירת החלטה")}`);
   $("editor-fields").querySelectorAll(".picker").forEach(setupPicker);
+  if (listingMode) updateInterest();
   $("editor").showModal();
   $(listingMode ? "f-url" : "f-region").focus();
 }
@@ -1604,7 +1656,7 @@ $("editor-form").addEventListener("submit", event => {
   event.preventDefault();
   const record = {};
   let firstError;
-  for (const control of event.currentTarget.querySelectorAll("input,select,textarea,.picker")) {
+  for (const control of event.currentTarget.querySelectorAll("input:enabled,select,textarea,.picker")) {
     const value = control.value.trim();
     const error = fieldError(control);
     showFieldError(control, error);
@@ -1624,6 +1676,12 @@ $("editor-form").addEventListener("submit", event => {
 });
 $("editor-form").addEventListener("input", ({target}) => {
   if (target.getAttribute("aria-invalid") === "true") showFieldError(target);
+  if (editing?.listingMode && interestFields.includes(target.name)) updateInterest();
+});
+$("editor-form").addEventListener("change", ({target}) => {
+  if (!editing?.listingMode || !interestFields.includes(target.name)) return;
+  const interest = $("f-interest").value;
+  $("editor-announcement").textContent = interest ? `ריבית שנתית אפקטיבית ${interest}` : "";
 });
 $("delete-record").addEventListener("click", () => {
   if (window.confirm(editing.listingMode ? "למחוק את המודעה?" : "למחוק את המחוז?")) {
