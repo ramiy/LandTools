@@ -630,6 +630,16 @@ dialog::backdrop { background: #122a24a1; }
 .close { flex: none; inline-size: 44px; min-block-size: 44px; border-radius: 50%; background: #f2f6f4; font-size: 23px; line-height: 1; }
 .dialog-foot { margin-block-start: 22px; border-block-start: 1px solid var(--line); padding-block-start: 17px; }
 .dialog-foot .primary { min-inline-size: 100px; }
+#ai-prompt {
+  display: block;
+  margin-block-start: 12px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  line-height: 1.6;
+  background: #f6f9f8;
+  overflow: auto;
+}
+#copy-status { font-size: 14px; color: var(--forest); }
 .guide-list { display: grid; gap: 14px; margin: 0; padding-inline-start: 25px; }
 .guide-list b { display: block; color: var(--green); }
 .sr-only, .skip-link:not(:focus) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1028,6 +1038,88 @@ SOFTWARE.
 <dialog id="ai-dialog" aria-labelledby="ai-title" aria-describedby="ai-intro">
   <div class="dialog-head"><h2 id="ai-title" tabindex="-1">מחקר AI</h2><button type="button" class="close" data-close="ai-dialog" aria-label="סגירה">×</button></div>
   <p id="ai-intro">העתק את הפרומפט הבא כדי לבצע מחקר באמצעות הסוכנים שלך:</p>
+  <textarea id="ai-prompt" rows="10" aria-label="פרומפט למחקר AI" spellcheck="false">## המשימה
+
+בצע מחקר שוק קרקעות מקצה לקצה, בלי ליצור קשר עם מוכרים ובלי לבצע רכישה.
+
+**כלי המחקר:** https://ramiy.github.io/LandTools/market-research/
+
+### נתוני קלט
+
+| פרמטר | ערך |
+|-------|-----|
+| תקציב כולל | 26,000 דולר |
+| מספר קרקעות יעד | בין 5 ל-7 |
+| יחס רכישה (Purchase Ratio) | 25% |
+| אתר לחיפוש מודעות | LandModo |
+
+## שלבי ביצוע
+
+### שלב 1 — הזנת נתוני הבסיס בכלי המחקר
+
+1. היכנס לכלי המחקר בקישור שלמעלה.
+2. הזן את התקציב, מספר הקרקעות ויחס הרכישה כפי שהוגדרו בנתוני הקלט.
+3. הגדר את אתר החיפוש כפי שהוגדר בנתוני הקלט.
+4. התקדם בין שלבי הכלי לפי ההנחיות שבו, עד לקבלת טווח מחירי הקרקעות המומלץ לחיפוש.
+5. תעד את טווח המחירים המדויק שהכלי חישב.
+
+### שלב 2 — חיפוש מודעות באתר החיפוש
+
+1. עבור לאתר החיפוש שהוגדר (דרך קישור מהכלי, אם קיים; אחרת נווט לאתר הרשמי).
+2. חפש קרקעות למכירה בטווח המחירים שהתקבל בשלב 1.
+3. עבור על המודעות בתוצאות החיפוש, אחת-אחת, עד למילוי מלא של שלב 3 בכלי המחקר.
+
+### שלב 3 — מילוי ״הוכחת שוק״ (Market Proof)
+
+מלא את כל השדות בשלב 3 בכלי המחקר בנתונים אמיתיים מתוך המודעות בלבד.
+
+**כללי סינון מחייבים:**
+
+- **דלג על כל מודעה שהמוכר או המפרסם בה הוא מתווך נדל״ן** — ובפרט אם מופיעות המילים **Realtor** או **Realty** בשם המוכר או החברה. אל תזין מודעות כאלה לכלי.
+- ספור ותעד כמה מודעות דילגת מסיבה זו.
+- **אל תמציא נתונים.** אם פרט חסר במודעה, השאר את השדה ריק או סמן ״לא ידוע״, וציין זאת בדיווח הסופי.
+- הימנע מכפילויות: אל תזין את אותה קרקע פעמיים.
+
+**פרטים לחילוץ מכל מודעה** (ככל שהם מופיעים בה וכפי שהשדות בכלי דורשים):
+
+- קישור ישיר למודעה
+- מדינה (State)
+- מחוז (County)
+- מספר חלקה (APN), ובתוכו רכיב ה-**Book Number** — חלץ אותו מתוך ה-APN כפי שהוא מופיע. אם מבנה ה-APN אינו ברור, תעד את ה-APN המלא וציין זאת.
+- שם המוכר (Seller)
+- גודל/שטח (Acres)
+- מחיר הקרקע במזומן (Price)
+- מחיר הקרקע בתשלומים - מקדמה, תשלום חודשים, ומספר חודשי תשלום
+
+### שלב 4 — השלמת המחקר
+
+1. לאחר מילוי מלא של שלב 3, עבור לשלב 4 בכלי.
+2. מלא והשלם את שלב 4 לפי הנחיות הכלי, על בסיס הנתונים שהוזנו בשלבים הקודמים.
+3. תעד את התוצאות, המסקנות וההמלצות שהכלי מציג.
+
+### שלב 5 — שמירה ודיווח
+
+1. שמור או ייצא את המחקר מהכלי באמצעות כפתור ״שמירת מחקר״ בפורמט JSON
+2. העלה את הקובץ לכאן.
+
+**מבנה הדיווח הסופי:**
+
+1. **טווח מחירי החיפוש** שהכלי חישב, והנתונים שעליהם התבסס.
+2. **טבלת הקרקעות** שהוזנו לשלב 3: מדינה | מחוז | APN | Book Number | שם מוכר | מחיר | שטח | מחיר לאקר | קישור למודעה.
+3. **סטטיסטיקת סינון:** כמה מודעות נבדקו, כמה הוזנו, וכמה דולגו משום שהמוכר היה Realtor/Realty.
+4. **תוצאות שלב 4** ומסקנות הכלי.
+5. **קובץ המחקר** השמור/המיוצא.
+6. **מגבלות ופרטים חסרים** שנתקלת בהם במהלך העבודה.
+
+## הבהרות
+
+- אם שלב כלשהו אינו ברור, או שחסר מידע הכרחי להמשך — עצור ושאל לפני שתמשיך.
+- אם הכול ברור — בצע את המשימה במלואה בלי לשאול שאלות מיותרות.
+- אין ליצור קשר עם מוכרים, להגיש הצעות או לבצע רכישות במסגרת משימה זו.</textarea>
+  <div class="dialog-foot">
+    <button type="button" class="btn primary" id="copy-prompt">העתק</button>
+    <span id="copy-status" role="status"></span>
+  </div>
 </dialog>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
   <div class="dialog-head"><h2 id="guide-title" tabindex="-1">מדריך השיטה</h2><button type="button" class="close" data-close="guide-dialog" aria-label="סגירה">×</button></div>
@@ -2133,8 +2225,25 @@ document.querySelectorAll(".side-actions [data-dialog]").forEach(button => {
     dialog.showModal();
     $(dialog.getAttribute("aria-labelledby")).focus();
   });
-  dialog.addEventListener("close", () => button.focus());
+  dialog.addEventListener("close", () => {
+    if (document.activeElement === document.body) button.focus();
+  });
 });
+const promptField = $("ai-prompt");
+const copyStatus = $("copy-status");
+$("copy-prompt").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(promptField.value);
+    copyStatus.textContent = "הפרומפט הועתק";
+  } catch {
+    promptField.focus();
+    promptField.select();
+    copyStatus.textContent = "ההעתקה האוטומטית נחסמה. אפשר להעתיק את הטקסט המסומן ידנית.";
+  }
+});
+promptField.addEventListener("input", () => copyStatus.textContent = "");
+$("ai-dialog").addEventListener("close", () => copyStatus.textContent = "");
+
 $("new-research").addEventListener("click", startNewResearch);
 $("backup-save").addEventListener("click", saveBackup);
 $("backup-load").addEventListener("click", () => $("backup-file").click());
