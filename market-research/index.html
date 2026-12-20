@@ -241,7 +241,7 @@ main {
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .field { display: grid; align-content: start; gap: 7px; min-inline-size: 0; }
 .field label { font-size: 15px; font-weight: 600; }
-input, select, textarea {
+input, select, textarea, .picker {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 46px;
@@ -253,7 +253,134 @@ input, select, textarea {
   font-size: 16px;
 }
 textarea { resize: block; }
-input:hover, select:hover, textarea:hover { border-color: var(--green); }
+input:hover, select:hover, textarea:hover, .picker:hover { border-color: var(--green); }
+select, .picker, .choice-row { text-align: start; }
+select:has(option:checked:dir(ltr)) { direction: ltr; }
+select:has(option[value=""]:checked), .picker[value=""] { color: var(--muted); }
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select, select::picker(select) { appearance: base-select; }
+  select {
+    align-items: center;
+    gap: 10px;
+    padding-block: 8px;
+    font-weight: 500;
+  }
+  select:open {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px #1363491a;
+  }
+  select::picker-icon {
+    content: "";
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    background-color: var(--muted);
+    mask: var(--icon-ChevronLeft) center / contain no-repeat;
+    rotate: -90deg;
+  }
+  select:open::picker-icon { rotate: 90deg; background-color: var(--green); }
+  select::picker(select) {
+    box-sizing: border-box;
+    inline-size: anchor-size(inline);
+    min-inline-size: 0;
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid #c6d6ce;
+    border-radius: 13px;
+    box-shadow: 0 10px 28px #103f3626, 0 2px 6px #103f360d;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    max-block-size: min(320px, 45dvb);
+    overscroll-behavior: contain;
+    scrollbar-color: #91aba0 transparent;
+    scrollbar-width: thin;
+  }
+  select option::checkmark { display: none; }
+}
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 8px;
+  font-weight: 500;
+}
+.picker .icon { --symbol: var(--icon-ChevronLeft); rotate: -90deg; color: var(--muted); }
+.picker[aria-expanded="true"] { border-color: var(--green); box-shadow: 0 0 0 3px #1363491a; }
+.picker[aria-expanded="true"] .icon { rotate: 90deg; color: var(--green); }
+.picker-list {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border: 1px solid #c6d6ce;
+  border-radius: 13px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 10px 28px #103f3626, 0 2px 6px #103f360d;
+}
+.choice-row {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-block: 7px;
+  padding-inline: 9px;
+  border-radius: 8px;
+  font-weight: 450;
+  cursor: pointer;
+}
+.choice-row:is([value=""], [data-value=""]) { color: var(--muted); }
+.choice-row:hover { background: #f1f6f3; }
+.choice-row:is(:checked, [aria-selected="true"]) { color: var(--green); background: var(--tint); font-weight: 650; }
+.choice-row:is(:focus-visible, .active) { outline: 2px solid var(--green); outline-offset: -2px; }
+.choice-row:is(:checked, [aria-selected="true"])::after {
+  content: "✓" / "";
+  flex: none;
+  margin-inline-start: auto;
+  font-weight: 700;
+}
+select button, selectedcontent { flex: 1; min-inline-size: 0; }
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.choice[data-code]::before {
+  content: attr(data-code);
+  flex: none;
+  box-sizing: border-box;
+  min-inline-size: 36px;
+  padding-block: 3px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  background: #e7f1ec;
+  color: #185b47;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: .03em;
+  text-align: center;
+}
+.choice-row:is(:checked, [aria-selected="true"]) .choice[data-code]::before,
+.picker .choice[data-code]::before,
+selectedcontent .choice[data-code]::before { color: white; background: var(--green); }
+@media (forced-colors: active) {
+  select::picker-icon { forced-color-adjust: none; background-color: ButtonText; }
+  .choice-row:is(:focus-visible, .active) { outline-color: Highlight; }
+  .choice[data-code]::before { border: 1px solid ButtonText; }
+}
+@media (max-width: 540px) {
+  #editor-fields > .pair:first-child { grid-template-columns: minmax(0, 1fr); }
+}
 .input-unit { display: block; position: relative; }
 .input-unit .unit {
   position: absolute;
@@ -803,16 +930,23 @@ const steps = [
 ];
 const decisions = ["מועמד", "לבדיקה", "נפסל", "כן", "לא"];
 const stateOptions = [
-  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado",
-  "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho",
-  "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana",
-  "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi",
-  "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-  "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma",
-  "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
-  "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
-  "West Virginia", "Wisconsin", "Wyoming"
-].map(name => [name, name]);
+  ["AL","Alabama"], ["AK","Alaska"], ["AZ","Arizona"], ["AR","Arkansas"],
+  ["CA","California"], ["CO","Colorado"], ["CT","Connecticut"], ["DE","Delaware"],
+  ["FL","Florida"], ["GA","Georgia"], ["HI","Hawaii"], ["ID","Idaho"],
+  ["IL","Illinois"], ["IN","Indiana"], ["IA","Iowa"], ["KS","Kansas"],
+  ["KY","Kentucky"], ["LA","Louisiana"], ["ME","Maine"], ["MD","Maryland"],
+  ["MA","Massachusetts"], ["MI","Michigan"], ["MN","Minnesota"], ["MS","Mississippi"],
+  ["MO","Missouri"], ["MT","Montana"], ["NE","Nebraska"], ["NV","Nevada"],
+  ["NH","New Hampshire"], ["NJ","New Jersey"], ["NM","New Mexico"], ["NY","New York"],
+  ["NC","North Carolina"], ["ND","North Dakota"], ["OH","Ohio"], ["OK","Oklahoma"],
+  ["OR","Oregon"], ["PA","Pennsylvania"], ["RI","Rhode Island"], ["SC","South Carolina"],
+  ["SD","South Dakota"], ["TN","Tennessee"], ["TX","Texas"], ["UT","Utah"],
+  ["VT","Vermont"], ["VA","Virginia"], ["WA","Washington"], ["WV","West Virginia"],
+  ["WI","Wisconsin"], ["WY","Wyoming"]
+].map(([code, name]) => [name, name, code]);
+const richSelect = "HTMLSelectedContentElement" in window &&
+  CSS.supports("appearance: base-select") && CSS.supports("selector(select::picker(select))");
+const usePopover = !richSelect && "showPopover" in HTMLElement.prototype;
 const money = new Intl.NumberFormat("en-US", {
   style:"currency", currency:"USD", maximumFractionDigits:0
 });
@@ -986,7 +1120,7 @@ function numberField(key, label, value, options = {}) {
 
 function fieldError(control) {
   const validity = control.validity;
-  if (control.required && !control.value.trim()) return "יש למלא את השדה.";
+  if ((control.required || control.getAttribute("aria-required") === "true") && !control.value.trim()) return "יש למלא את השדה.";
   if (validity.badInput) return "יש להזין מספר.";
   if (validity.rangeUnderflow) return `יש להזין ערך של ${control.min} לפחות.`;
   if (validity.rangeOverflow) return `יש להזין ערך של ${control.max} לכל היותר.`;
@@ -1017,19 +1151,146 @@ function result(title, rows) {
     </dl></div>`;
 }
 
+// Browsers without customizable selects use the same choices in a popover.
+function pickerMarkup(key, label, options, attributes, required) {
+  const current = options.find(item => item.selected) || options[0];
+  return `<button type="button" class="picker" role="combobox" id="f-${key}" name="${key}"
+    value="${safe(current.value)}" dir="auto" aria-controls="${key}-list" aria-expanded="false"
+    popovertarget="${key}-list" ${required ? 'aria-required="true"' : ""} ${attributes}>
+    ${current.content}<span class="icon" aria-hidden="true"></span>
+  </button>
+  <div popover id="${key}-list" class="picker-list" role="listbox" aria-label="${safe(label)}">
+    ${options.map((item, i) => `<div role="option" class="choice-row" id="${key}-item-${i}" dir="auto"
+      data-value="${safe(item.value)}" aria-selected="${item === current}">${item.content}</div>`).join("")}
+  </div>`;
+}
+
+function setupPicker(button) {
+  const list = button.popoverTargetElement;
+  const choices = [...list.children];
+  let current = list.querySelector('[aria-selected="true"]');
+  let active = current;
+  let prefix = "", lastKey = 0;
+  function highlight(item) {
+    active.classList.remove("active");
+    active = item;
+    active.classList.add("active");
+    button.setAttribute("aria-activedescendant", item.id);
+    item.scrollIntoView({block:"nearest"});
+  }
+  function position() {
+    const rect = button.getBoundingClientRect();
+    list.style.inlineSize = rect.width + "px";
+    const below = innerHeight - rect.bottom;
+    const above = rect.top;
+    const upward = below < Math.min(320, list.scrollHeight + 12) && above > below;
+    list.style.maxBlockSize = Math.min(320, innerHeight * .45, Math.max(above, below) - 14) + "px";
+    list.style.insetInlineStart = (getComputedStyle(list).direction === "rtl" ? document.documentElement.clientWidth - rect.right : rect.left) + "px";
+    list.style.insetBlockStart = (upward ? above - list.offsetHeight - 6 : rect.bottom + 6) + "px";
+  }
+  function followField(event) {
+    if (event.target === list) return;
+    const host = button.closest("dialog")?.getBoundingClientRect();
+    const rect = button.getBoundingClientRect();
+    if (rect.bottom < (host?.top ?? 0) || rect.top > (host?.bottom ?? innerHeight)) list.hidePopover();
+    else position();
+  }
+  function choose(item) {
+    current.setAttribute("aria-selected", "false");
+    current = item;
+    current.setAttribute("aria-selected", "true");
+    button.firstElementChild.replaceWith(item.firstElementChild.cloneNode(true));
+    button.value = item.dataset.value;
+    list.hidePopover();
+    button.focus();
+    for (const type of ["input", "change"]) button.dispatchEvent(new Event(type, {bubbles:true}));
+  }
+  list.addEventListener("beforetoggle", event => {
+    const open = event.newState === "open";
+    button.setAttribute("aria-expanded", String(open));
+    if (open) {
+      button.focus({preventScroll:true});
+      window.addEventListener("resize", position);
+      document.addEventListener("scroll", followField, true);
+    } else {
+      window.removeEventListener("resize", position);
+      document.removeEventListener("scroll", followField, true);
+      button.removeAttribute("aria-activedescendant");
+      prefix = "";
+    }
+  });
+  list.addEventListener("toggle", () => {
+    if (!list.matches(":popover-open")) return;
+    position();
+    if (!button.hasAttribute("aria-activedescendant")) highlight(current);
+  });
+  list.addEventListener("mousedown", event => event.preventDefault());
+  list.addEventListener("click", event => {
+    const item = event.target.closest(".choice-row");
+    if (item) choose(item);
+  });
+  button.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.isComposing) return;
+    const open = list.matches(":popover-open");
+    const key = event.key;
+    if (key === "Tab" || key === "Escape") {
+      if (open && key === "Tab") list.hidePopover();
+      return;
+    }
+    if (key === "Enter" || key === " ") {
+      if (open) {
+        event.preventDefault();
+        choose(active);
+      }
+      return;
+    }
+    const index = choices.indexOf(open ? active : current);
+    const moves = {ArrowDown:index+1, ArrowUp:index-1, Home:0, End:choices.length-1, PageDown:index+6, PageUp:index-6};
+    let next;
+    if (Object.hasOwn(moves, key)) {
+      next = choices[Math.max(0, Math.min(choices.length-1, moves[key]))];
+      prefix = "";
+    } else if (key.length === 1 && !event.altKey) {
+      prefix = (event.timeStamp - lastKey < 800 ? prefix : "") + key.toLowerCase();
+      lastKey = event.timeStamp;
+      next = choices.find(item => item.textContent.trim().toLowerCase().startsWith(prefix));
+    } else return;
+    event.preventDefault();
+    if (!open) list.showPopover();
+    position();
+    highlight(next || (open ? active : current));
+  });
+}
+
 function selectField(key, label, items, selected, empty, {description, required = false} = {}) {
   const describedBy = [description, required ? `${key}-error` : null].filter(Boolean).join(" ");
+  const attributes = describedBy ? `aria-describedby="${describedBy}"` : "";
+  const options = [["", empty], ...items].map(([value, text, code]) => ({
+    value, selected:selected === value,
+    content: richSelect || usePopover
+      ? `<span class="choice"${code ? ` lang="en" data-code="${code}"` : ""}>${safe(text)}</span>`
+      : safe(code ? `${code} · ${text}` : text)
+  }));
+  const control = usePopover
+    ? pickerMarkup(key, label, options, attributes, required)
+    : `<select id="f-${key}" name="${key}" ${required ? "required" : ""} ${attributes}>
+      ${richSelect ? '<button type="button"><selectedcontent dir="auto"></selectedcontent></button>' : ""}
+      ${options.map(item => `<option class="choice-row" dir="auto" value="${safe(item.value)}"${item.selected ? " selected" : ""}>${item.content}</option>`).join("")}
+    </select>`;
   return `<div class="field"><label for="f-${key}">${label}${required ? ' <span class="required-text" aria-hidden="true">(חובה)</span>' : ""}</label>
-  <select id="f-${key}" name="${key}" ${required ? "required" : ""} ${describedBy ? `aria-describedby="${describedBy}"` : ""}>
-    <option value="">${empty}</option>
-    ${items.map(([value, text]) => `<option value="${safe(value)}"${selected === value ? " selected" : ""}>${safe(text)}</option>`).join("")}
-  </select>${required ? `<span class="error" id="${key}-error" hidden></span>` : ""}</div>`;
+    ${control}${required ? `<span class="error" id="${key}-error" hidden></span>` : ""}</div>`;
 }
 
 function usStateField(region) {
-  const options = region && !stateOptions.some(([value]) => value === region)
-    ? [[region, `${region} (ערך שמור)`], ...stateOptions]
-    : stateOptions;
+  let options = stateOptions;
+  if (typeof region === "string" && region && !stateOptions.some(([value]) => value === region)) {
+    // Retain the stored value when editing older research that used state codes.
+    const match = stateOptions.find(([, name, code]) =>
+      [name.toUpperCase(), code].includes(region.toUpperCase()));
+    options = match
+      ? stateOptions.map(item => item === match ? [region, match[1], match[2]] : item)
+      : [[region, `${region} (ערך שמור)`], ...stateOptions];
+  }
   return selectField("region", "מדינה", options, region, "בחירת מדינה", {required:true});
 }
 
@@ -1156,6 +1417,7 @@ function renderStep() {
     }
   }
   $("step-content").innerHTML = content;
+  $("step-content").querySelectorAll(".picker").forEach(setupPicker);
   const table = $("step-content").querySelector(".table-wrap");
   if (table) {
     tableObserver.observe(table);
@@ -1215,6 +1477,7 @@ function openEditor(index, trigger) {
       <small class="hint" id="seller-list-hint">שם מוכר אחד בכל שורה.</small>
     </div>
     ${selectField("decision", "החלטה", decisions.map(value => [value, value]), record.decision, "בחירת החלטה")}`);
+  $("editor-fields").querySelectorAll(".picker").forEach(setupPicker);
   $("editor").showModal();
   $("f-region").focus();
 }
@@ -1237,7 +1500,7 @@ $("editor-form").addEventListener("submit", event => {
   event.preventDefault();
   const record = {};
   let firstError;
-  for (const control of event.currentTarget.querySelectorAll("input,select,textarea")) {
+  for (const control of event.currentTarget.querySelectorAll("input,select,textarea,.picker")) {
     const value = control.value.trim();
     const error = fieldError(control);
     showFieldError(control, error);
@@ -1339,7 +1602,7 @@ $("backup-file").addEventListener("change", loadBackup);
 document.querySelectorAll("dialog").forEach(dialog => {
   dialog.addEventListener("keydown", event => {
     if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-    const controls = [...dialog.querySelectorAll("button:enabled, input:enabled, select:enabled, textarea:enabled")]
+    const controls = [...dialog.querySelectorAll("button:enabled:not(select button), input:enabled, select:enabled, textarea:enabled")]
       .filter(control => control.getClientRects().length > 0);
     const index = controls.indexOf(document.activeElement);
     const last = controls.length - 1;
