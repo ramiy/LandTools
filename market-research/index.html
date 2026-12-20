@@ -463,8 +463,12 @@ table { inline-size: 100%; min-inline-size: 535px; border-collapse: collapse; fo
 th, td { padding-block: 11px; padding-inline: 13px; text-align: start; }
 th { background: #eef4f1; color: #3a554a; font-size: 14px; font-weight: 600; }
 td { max-inline-size: 24ch; border-block-start: 1px solid var(--line); overflow-wrap: anywhere; }
-td:first-child, td:nth-child(2), .listing-table td:nth-child(6) { font-weight: 600; }
+td:first-child, td:nth-child(2), .listing-table td:nth-child(3), .listing-table td:nth-last-child(2) { font-weight: 600; }
 td .choice[data-code] { direction: ltr; }
+@media (min-width: 641px) and (max-width: 1200px) {
+  .listing-table :is(th, td) { padding-inline: 6px; }
+  .listing-table td:nth-child(2) { min-inline-size: 7.25em; }
+}
 th:last-child, td:last-child { text-align: center; }
 tbody tr:hover { background: #fafcfb; }
 [data-edit] { white-space: nowrap; gap: 6px; padding-inline: 8px; font-size: 14px; }
@@ -964,8 +968,8 @@ function locationLabel(region, ...parts) {
   return {label: [name ?? region, ...parts].join(" / "), code};
 }
 
-function stateCell(region, ...parts) {
-  const {label, code} = locationLabel(region, ...parts);
+function stateCell(region) {
+  const {label, code} = locationLabel(region);
   return code ? `<span class="choice" lang="en" data-code="${code}">${safe(label)}</span>` : `<bdi>${safe(label)}</bdi>`;
 }
 
@@ -1362,14 +1366,14 @@ function recordTable(listingMode) {
   }
   const label = listingMode ? "טבלת מודעות" : "טבלת מחוזות";
   const labels = listingMode
-    ? ["מדינה / מחוז", '<bdi lang="en">Book</bdi> / אזור', "סוחר", "גודל", "ריטייל מזומן", "ריטייל בתשלומים"]
+    ? ["מדינה", "מחוז", '<bdi lang="en">Book</bdi> / אזור', "סוחר", "גודל", "ריטייל מזומן", "ריטייל בתשלומים"]
     : ["מדינה", "מחוז", "מודעות בטווח", "מוכרים שונים", "החלטה"];
   return `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}">
     <table role="table" class="${listingMode ? "listing-table" : ""}"><caption class="sr-only">${label}</caption>
     <thead role="rowgroup"><tr role="row">${labels.map(column => `<th role="columnheader" scope="col">${column}</th>`).join("")}<th role="columnheader" scope="col">פעולות</th></tr></thead>
     <tbody role="rowgroup">${records.map((record, index) => {
       const cells = listingMode
-        ? [stateCell(record.region, record.county), safe(record.area),
+        ? [stateCell(record.region), safe(record.county), safe(record.area),
           safe(record.seller || "—"), `<bdi>${safe(record.size || "—")}</bdi>`, `<bdi dir="ltr">${priced(record.cash, enteredMoney)}</bdi>`, `<bdi dir="ltr">${priced(terms(record))}</bdi>`]
         : [stateCell(record.region), safe(record.county), number(record.ads) ? count.format(record.ads) : "—",
           number(record.sellers) ? count.format(record.sellers) : "—", decisionChip(record.decision)];
