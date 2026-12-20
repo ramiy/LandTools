@@ -1268,7 +1268,7 @@ function selectField(key, label, items, selected, empty, {description, required 
   const options = [["", empty], ...items].map(([value, text, code]) => ({
     value, selected:selected === value,
     content: richSelect || usePopover
-      ? `<span class="choice"${code ? ` lang="en" data-code="${code}"` : ""}>${safe(text)}</span>`
+      ? `<span class="choice"${code ? ` lang="en" data-code="${code}"` : ""}>${key === "decision" && value ? decisionChip(text) : safe(text)}</span>`
       : safe(code ? `${code} · ${text}` : text)
   }));
   const control = usePopover
@@ -1323,7 +1323,7 @@ function renderValues() {
   }
 }
 
-function choice(value) {
+function decisionChip(value) {
   if (!value) return "—";
   const tone = ["מועמד", "כן"].includes(value) ? "good" : ["נפסל", "לא"].includes(value) ? "bad" : "";
   return `<span class="chip ${tone}">${safe(value)}</span>`;
@@ -1348,7 +1348,7 @@ function recordTable(listingMode) {
         ? [`<bdi>${safe(record.region)} / ${safe(record.county)}</bdi>`, safe(record.area),
           safe(record.seller || "—"), `<bdi>${safe(record.size || "—")}</bdi>`, `<bdi dir="ltr">${priced(record.cash, enteredMoney)}</bdi>`, `<bdi dir="ltr">${priced(terms(record))}</bdi>`]
         : [safe(record.region), safe(record.county), number(record.ads) ? count.format(record.ads) : "—",
-          number(record.sellers) ? count.format(record.sellers) : "—", choice(record.decision)];
+          number(record.sellers) ? count.format(record.sellers) : "—", decisionChip(record.decision)];
       const descriptor = listingMode ? [record.area, record.county, record.seller].filter(Boolean).join(", ")
         : [record.county, record.region].join(", ");
       return `<tr role="row">${cells.map((cell, column) => `
