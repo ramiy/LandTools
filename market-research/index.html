@@ -924,7 +924,7 @@ let storageAvailable = true;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved && Array.isArray(saved.counties) && Array.isArray(saved.listings)) {
-    state = {...state, ...saved};
+    state = {...state, ...saved, counties:saved.counties.map(withSellerCount)};
   }
 } catch {
   storageAvailable = false;
@@ -933,7 +933,7 @@ try {
 const steps = [
   ["הגדרת תקציב", "הגדירו את תקציב הרכישה ואת טווח מספר הקרקעות כדי לחשב מחיר רכישה לעסקה."],
   ["טווח ריטייל", "יחס הרכישה הוא החלק ממחיר הריטייל שאתם מוכנים לשלם. הוא משמש לחישוב טווח החיפוש והצעת הרכישה."],
-  ["הוכחת שוק", "תעדו את מספר המודעות בטווח המחירים ואת מספר המוכרים השונים בכל מחוז."],
+  ["הוכחת שוק", "תעדו בכל מחוז את מספר המודעות בטווח המחירים ואת רשימת המוכרים. מספר המוכרים מחושב אוטומטית."],
   ["ניתוח שוק", "רכזו מודעות לפי מדינה, מחוז ו־Book או אזור. מחיר בתשלומים מחושב ממקדמה, תשלום חודשי ומספר חודשים."],
   ["הצעת רכישה", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי הריטייל הנמוך להצעה לפי הריטייל הממוצע."]
 ];
@@ -1023,6 +1023,16 @@ function saveBackup() {
   showStatus("קובץ הגיבוי הוכן להורדה");
 }
 
+// Keep the v1 count for older readers, but always derive it from the list.
+function withSellerCount(county) {
+  const sellerList = typeof county.sellerList === "string" ? county.sellerList : "";
+  const sellers = sellerList.split(/\r\n?|\n/).filter(line => line.trim()).length;
+  const result = {...county, sellerList, sellers};
+  // Preserve historical numbers when an old record has no names to count.
+  if (!sellers && county.sellers > 0) result.legacySellerCount = county.sellers;
+  return result;
+}
+
 function backupState(data) {
   if (data?.format !== backupFormat || data.version !== 1) return null;
   const saved = data.state;
@@ -1032,7 +1042,8 @@ function backupState(data) {
   const amount = optional(value => number(value) && value >= 0);
   const whole = optional(value => Number.isInteger(value) && value >= 0);
   const place = value => value && required(value.region) && required(value.county);
-  const county = value => place(value) && whole(value.ads) && whole(value.sellers)
+  const county = value => place(value) && whole(value.ads)
+    && (value.sellers === undefined || whole(value.sellers))
     && (value.sellerList === undefined || text(value.sellerList))
     && (value.decision === "" || decisions.includes(value.decision));
   const listing = value => place(value) && required(value.area) && text(value.seller)
@@ -1044,7 +1055,7 @@ function backupState(data) {
       || !Array.isArray(saved.listings) || !saved.listings.every(listing)
       || !text(saved.market) || !Number.isInteger(saved.step) || !steps[saved.step]) return null;
   const {budget, minimum, maximum, ratio, counties, listings, market, step} = saved;
-  return {budget, minimum, maximum, ratio, counties, listings, market, step};
+  return {budget, minimum, maximum, ratio, counties:counties.map(withSellerCount), listings, market, step};
 }
 
 function replaceResearch(research, message) {
@@ -1376,7 +1387,7 @@ function recordTable(listingMode) {
         ? [stateCell(record.region), safe(record.county), safe(record.area),
           safe(record.seller || "—"), `<bdi>${safe(record.size || "—")}</bdi>`, `<bdi dir="ltr">${priced(record.cash, enteredMoney)}</bdi>`, `<bdi dir="ltr">${priced(terms(record))}</bdi>`]
         : [stateCell(record.region), safe(record.county), number(record.ads) ? count.format(record.ads) : "—",
-          number(record.sellers) ? count.format(record.sellers) : "—", decisionChip(record.decision)];
+          count.format(record.sellers), decisionChip(record.decision)];
       const descriptor = listingMode ? [record.area, record.county, record.seller].filter(Boolean).join(", ")
         : [record.county, record.region].join(", ");
       return `<tr role="row">${cells.map((cell, column) => `
@@ -1495,10 +1506,7 @@ function openEditor(index, trigger) {
       </div>
       ${numberField("months", "מספר חודשי תשלום", record.months, {step:1})}
     </fieldset>`
-    : `<div class="pair">
-      ${numberField("ads", "מספר מודעות בטווח", record.ads, {step:1})}
-      ${numberField("sellers", "מספר מוכרים שונים", record.sellers, {step:1})}
-    </div>
+    : `${numberField("ads", "מספר מודעות בטווח", record.ads, {step:1})}
     <div class="field">
       <label for="f-sellerList">רשימת המוכרים</label>
       <textarea id="f-sellerList" name="sellerList" rows="4" dir="auto" aria-describedby="seller-list-hint">${safe(record.sellerList)}</textarea>
@@ -1541,8 +1549,9 @@ $("editor-form").addEventListener("submit", event => {
     $("editor-announcement").textContent = wasFocused ? firstError.error : "";
     return;
   }
-  if (editing.index === null) editing.records.push(record);
-  else editing.records[editing.index] = record;
+  const saved = editing.listingMode ? record : withSellerCount(record);
+  if (editing.index === null) editing.records.push(saved);
+  else Object.assign(editing.records[editing.index], saved);
   finishEditor(editing.listingMode ? "המודעה נשמרה" : "המחוז נשמר");
 });
 $("editor-form").addEventListener("input", ({target}) => {
