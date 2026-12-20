@@ -35,7 +35,7 @@ button, input, select, textarea { transition: background-color .15s, border-colo
 [hidden] { display: none !important; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 bdi, input, td, dd { font-variant-numeric: tabular-nums; }
-.icon, .save::before, .step[aria-current]::after {
+.icon, .mark::before, .guide::before, .save::before, .step[aria-current]::after {
   content: "";
   display: inline-block;
   flex: none;
@@ -62,14 +62,16 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
   background: #fff;
 }
 .brand {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 11px;
+  column-gap: 11px;
   padding-inline: 9px;
   padding-block-end: 26px;
   border-block-end: 1px solid var(--line);
 }
 .mark {
+  grid-row: 1 / 3;
   display: grid;
   place-items: center;
   inline-size: 43px;
@@ -78,11 +80,11 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
   background: var(--green);
   color: white;
 }
-.mark .icon { --symbol: var(--icon-Layers); inline-size: 28px; block-size: 28px; }
+.mark::before { --symbol: var(--icon-Layers); inline-size: 28px; block-size: 28px; }
 .brand strong { display: block; font: 750 24px/1.2 Heebo, Arial, sans-serif; letter-spacing: -.8px; }
 .brand small { display: block; color: var(--muted); font-size: 13px; }
 .nav-title { margin-block: 27px 12px; padding-inline: 12px; color: var(--muted); font-weight: 600; font-size: 14px; }
-.nav { display: grid; gap: 9px; }
+.nav { display: grid; gap: 9px; margin-block-end: 32px; }
 .step {
   display: flex;
   align-items: center;
@@ -113,8 +115,7 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
 }
 .step[aria-current] .step-num { background: var(--green); border-color: var(--green); color: white; }
 .step-copy { flex: 1; min-inline-size: 0; line-height: 1.4; font-size: 16px; font-weight: 650; }
-.side-footer { margin-block-start: auto; padding-block-start: 32px; }
-.side-actions { border-block: 1px solid var(--line); padding-block: 14px; }
+.side-actions { margin-block-start: auto; border-block: 1px solid var(--line); padding-block: 14px; }
 .guide {
   display: flex;
   align-items: center;
@@ -127,11 +128,14 @@ bdi, input, td, dd { font-variant-numeric: tabular-nums; }
   font-weight: 550;
   border-radius: 10px;
 }
-.guide .icon { color: var(--muted); }
-#new-research .icon { --symbol: var(--icon-Plus); }
-#backup-save .icon { --symbol: var(--icon-Download); }
-#backup-load .icon { --symbol: var(--icon-Upload); }
-#guide-button .icon { --symbol: var(--icon-BookOpen); }
+.guide::before { color: var(--muted); }
+#new-research::before { --symbol: var(--icon-Plus); }
+#backup-save::before { --symbol: var(--icon-Download); }
+#backup-load::before { --symbol: var(--icon-Upload); }
+#ai-button::before {
+  --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6M16 5h6'/%3E%3C/svg%3E");
+}
+#guide-button::before { --symbol: var(--icon-BookOpen); }
 .save {
   display: flex;
   align-items: center;
@@ -677,18 +681,16 @@ dialog::backdrop { background: #122a24a1; }
     border-inline-end: none;
     border-block-end: 1px solid var(--line);
   }
-  .brand { padding: 0; border: 0; gap: 7px; }
+  .brand { display: flex; padding: 0; border: 0; gap: 7px; }
   .brand strong { font-size: 21px; }
   .brand small, .nav-title, .step[aria-current]::after { display: none; }
   .mark { inline-size: 33px; block-size: 33px; border-radius: 10px; }
-  .mark .icon { inline-size: 22px; block-size: 22px; }
-  .nav { grid-column: 1/-1; grid-row: 2; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .mark::before { inline-size: 22px; block-size: 22px; }
+  .nav { margin: 0; grid-column: 1/-1; grid-row: 2; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .step { flex-direction: column; justify-content: flex-start; gap: 5px; padding-block: 6px; padding-inline: 2px; border-radius: 9px; text-align: center; }
   .step-num { inline-size: 24px; block-size: 24px; font-size: 13px; }
   .step-copy { flex: none; inline-size: 100%; overflow-wrap: anywhere; font-size: 12px; line-height: 1.25; }
-  .side-footer { display: contents; }
-  .side-actions, .backup-actions { display: flex; border: 0; padding: 0; }
-  .side-actions { grid-row: 1; grid-column: 2; }
+  .side-actions { display: flex; margin: 0; padding: 0; border: 0; grid-row: 1; grid-column: 2; }
   .guide { justify-content: center; inline-size: 44px; padding: 0; }
   .guide .action-name { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
   .save { margin: 0; padding: 0; grid-column: 1/-1; grid-row: 3; justify-content: center; font-size: 12px; }
@@ -741,6 +743,7 @@ dialog::backdrop { background: #122a24a1; }
   #previous, #next { gap: 6px; padding-inline: 8px; }
   .panel-foot { flex-wrap: wrap; }
   .brand strong { font-size: 18px; }
+  .guide { inline-size: 36px; }
   .mark { inline-size: 28px; block-size: 28px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .hero p { font-size: 13px; }
@@ -940,32 +943,22 @@ SOFTWARE.
 <a class="skip-link" href="#panel-title" id="skip-to-step">דילוג לתוכן השלב</a>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand">
-    <span class="mark" aria-hidden="true"><span class="icon"></span></span>
-    <div><strong lang="en">LandTools</strong><small>מחקר קרקעות</small></div>
-  </div>
-  <div class="nav-title" aria-hidden="true">שלבי המחקר</div>
-  <nav class="nav" aria-label="שלבי מחקר השוק" id="nav"></nav>
-  <div class="side-footer">
-    <div class="side-actions">
-      <div class="backup-actions" role="group" aria-label="ניהול המחקר">
-        <button class="guide" id="new-research" type="button" title="מחקר חדש">
-          <span class="icon" aria-hidden="true"></span><span class="action-name">מחקר חדש</span>
-        </button>
-        <button class="guide" id="backup-save" type="button" title="שמירת מחקר">
-          <span class="icon" aria-hidden="true"></span><span class="action-name">שמירת מחקר</span>
-        </button>
-        <button class="guide" id="backup-load" type="button" title="טעינת מחקר">
-          <span class="icon" aria-hidden="true"></span><span class="action-name">טעינת מחקר</span>
-        </button>
-        <input id="backup-file" type="file" accept=".json,application/json" hidden>
-      </div>
-      <button class="guide" id="guide-button" type="button" title="מדריך השיטה">
-        <span class="icon" aria-hidden="true"></span><span class="action-name">מדריך השיטה</span>
-      </button>
-    </div>
-    <span class="save" id="save-status" role="status"></span>
-  </div>
+  <header class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <strong lang="en">LandTools</strong>
+    <small>מחקר קרקעות</small>
+  </header>
+  <h2 class="nav-title" id="steps-title">שלבי המחקר</h2>
+  <nav class="nav" aria-labelledby="steps-title" id="nav"></nav>
+  <nav class="side-actions" aria-label="פעולות מחקר">
+    <button class="guide" id="new-research" type="button" title="מחקר חדש"><span class="action-name">מחקר חדש</span></button>
+    <button class="guide" id="backup-save" type="button" title="שמירת מחקר"><span class="action-name">שמירת מחקר</span></button>
+    <button class="guide" id="backup-load" type="button" title="טעינת מחקר"><span class="action-name">טעינת מחקר</span></button>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    <button class="guide" id="ai-button" type="button" title="מחקר AI" aria-haspopup="dialog" data-dialog="ai-dialog"><span class="action-name">מחקר AI</span></button>
+    <button class="guide" id="guide-button" type="button" title="מדריך השיטה" aria-haspopup="dialog" data-dialog="guide-dialog"><span class="action-name">מדריך השיטה</span></button>
+  </nav>
+  <div class="save" id="save-status" role="status"></div>
 </aside>
 <main>
   <header class="hero">
@@ -1031,6 +1024,10 @@ SOFTWARE.
   <p class="sr-only" id="editor-announcement" role="status"></p>
   <div class="dialog-foot"><button type="button" class="btn remove" id="delete-record" hidden>מחיקה</button><span></span><button class="btn primary" type="submit">שמירה</button></div>
 </form>
+</dialog>
+<dialog id="ai-dialog" aria-labelledby="ai-title" aria-describedby="ai-intro">
+  <div class="dialog-head"><h2 id="ai-title" tabindex="-1">מחקר AI</h2><button type="button" class="close" data-close="ai-dialog" aria-label="סגירה">×</button></div>
+  <p id="ai-intro">העתק את הפרומפט הבא כדי לבצע מחקר באמצעות הסוכנים שלך:</p>
 </dialog>
 <dialog id="guide-dialog" aria-labelledby="guide-title">
   <div class="dialog-head"><h2 id="guide-title" tabindex="-1">מדריך השיטה</h2><button type="button" class="close" data-close="guide-dialog" aria-label="סגירה">×</button></div>
@@ -2130,11 +2127,14 @@ $("skip-to-step").addEventListener("click", event => {
 $("previous").addEventListener("click", () => goTo(state.step - 1));
 $("next").addEventListener("click", () => goTo(state.step + 1));
 $("add-record").addEventListener("click", event => openEditor(null, event.currentTarget));
-$("guide-button").addEventListener("click", () => {
-  $("guide-dialog").showModal();
-  $("guide-title").focus();
+document.querySelectorAll(".side-actions [data-dialog]").forEach(button => {
+  const dialog = $(button.dataset.dialog);
+  button.addEventListener("click", () => {
+    dialog.showModal();
+    $(dialog.getAttribute("aria-labelledby")).focus();
+  });
+  dialog.addEventListener("close", () => button.focus());
 });
-$("guide-dialog").addEventListener("close", () => $("guide-button").focus());
 $("new-research").addEventListener("click", startNewResearch);
 $("backup-save").addEventListener("click", saveBackup);
 $("backup-load").addEventListener("click", () => $("backup-file").click());
