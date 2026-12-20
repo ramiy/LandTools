@@ -2009,7 +2009,6 @@ function renderStep() {
       content = `<div class="layout"><div class="fields">
         ${selectField("market", "אזור להשוואה", [...m.groups].map(([key, group]) =>
           [key, `${group.label} (${count.format(group.total)})`, group.code]), m.selected, "בחירת אזור", {description:"offer-hint"})}
-        ${ratioField()}
         ${result("מחירי קרקע בתשלומים", [["מחיר נמוך","market-low"], ["מחיר ממוצע","market-average"]])}
         <p class="hint" id="offer-hint"></p>
       </div>${result("טווח ההצעה", [["טווח נמוך","offer-low"], ["טווח גבוה","offer-high"], ["הצעת יעד","offer-target",true]])}</div>`;
