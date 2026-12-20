@@ -888,7 +888,7 @@ SOFTWARE.
     <div class="stat">
       <div class="stat-name">
         <span class="stat-icon" aria-hidden="true"><span class="icon"></span></span>
-        <span class="stat-label">טווח מחירי קרקעות לחיפוש</span>
+        <span class="stat-label">טווח מחירים לחיפוש</span>
       </div>
       <span class="stat-value"><bdi dir="ltr" id="summary-retail">—</bdi></span>
     </div>
@@ -963,7 +963,7 @@ const steps = [
   ["טווח מחירי קרקעות", "יחס הרכישה הוא החלק ממחיר הריטייל שאתם מוכנים לשלם. הוא משמש לחישוב טווח החיפוש והצעת הרכישה."],
   ["הוכחת שוק", "תעדו בכל מחוז את מספר המודעות בטווח המחירים ואת רשימת המוכרים. מספר המוכרים מחושב אוטומטית."],
   ["ניתוח שוק", "רכזו מודעות לפי מדינה, מחוז ו־Book או אזור. מחיר בתשלומים מחושב ממקדמה, תשלום חודשי ומספר חודשים."],
-  ["הצעת רכישה", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי הריטייל הנמוך להצעה לפי הריטייל הממוצע."]
+  ["הצעת רכישה", "בחרו אזור להשוואה. הצעת היעד היא אמצע הטווח שבין ההצעה לפי מחיר הקרקע הנמוך להצעה לפי מחיר הקרקע הממוצע."]
 ];
 const decisions = ["מועמד", "לבדיקה", "נפסל", "כן", "לא"];
 const stateOptions = [
@@ -1433,7 +1433,7 @@ function recordTable(listingMode) {
   }
   const label = listingMode ? "טבלת מודעות" : "טבלת מחוזות";
   const labels = listingMode
-    ? ["מדינה", "מחוז", '<bdi lang="en">Book</bdi> / אזור', "סוחר", "גודל", "ריטייל מזומן", "ריטייל בתשלומים"]
+    ? ["מדינה", "מחוז", '<bdi lang="en">Book</bdi> / אזור', "סוחר", "גודל", "מחיר מזומן", "מחיר בתשלומים"]
     : ["מדינה", "מחוז", "מודעות בטווח", "מוכרים שונים", "החלטה"];
   return `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}">
     <table role="table" class="${listingMode ? "listing-table" : ""}"><caption class="sr-only">${label}</caption>
@@ -1494,7 +1494,7 @@ function renderStep() {
     case 1:
       content = `<div class="layout"><div>
         ${ratioField("יחס של 25% מחלק את מחיר הרכישה ב־0.25, כלומר מכפיל אותו ב־4.")}
-      </div>${result("טווח מחירי קרקעות לחיפוש", [["מחיר ריטייל מינימלי","retail-low"], ["מחיר ריטייל מקסימלי","retail-high"]])}</div>
+      </div>${result("טווח מחירי קרקעות לחיפוש", [["מחיר קרקע מינימלי","retail-low"], ["מחיר קרקע מקסימלי","retail-high"]])}</div>
       <section class="retail-search" id="retail-search" aria-labelledby="retail-search-title" hidden>
         <h3 id="retail-search-title">חיפוש קרקעות בטווח המחירים</h3>
         <span class="sr-only" id="retail-new-tab">הקישור נפתח בלשונית חדשה</span>
@@ -1510,7 +1510,7 @@ function renderStep() {
       content = `<div class="layout"><div class="fields">
         ${selectField("market", "אזור להשוואה", [...m.groups].map(([key, group]) => [key, group.label, group.code]), m.selected, "בחירת אזור", {description:"offer-hint"})}
         ${ratioField()}
-        ${result("מחירי ריטייל בתשלומים", [["מחיר נמוך","market-low"], ["מחיר ממוצע","market-average"]])}
+        ${result("מחירי קרקע בתשלומים", [["מחיר נמוך","market-low"], ["מחיר ממוצע","market-average"]])}
         <p class="hint" id="offer-hint"></p>
       </div>${result("טווח ההצעה", [["טווח נמוך","offer-low"], ["טווח גבוה","offer-high"], ["הצעת יעד","offer-target",true]])}</div>`;
       break;
@@ -1556,10 +1556,10 @@ function openEditor(index, trigger) {
       ${field("seller", "שם הסוחר", record.seller)}
     </div><div class="pair">
       ${field("size", "גודל (כולל יחידה)", record.size)}
-      ${numberField("cash", "ריטייל במזומן ($)", record.cash, {unit:"$"})}
+      ${numberField("cash", "מחיר מזומן ($)", record.cash, {unit:"$"})}
     </div>
     <fieldset class="fields" aria-describedby="payment-hint">
-      <legend>תנאי תשלום</legend>
+      <legend>מחיר בתשלומים</legend>
       <p class="hint" id="payment-hint">לחישוב מחיר בתשלומים, מלאו את שלושת שדות התשלום. הזינו 0 בשדה שתנאיו ידועים והסכום בו אפס.</p>
       <div class="pair">
         ${numberField("deposit", "מקדמה ($)", record.deposit, {unit:"$"})}
