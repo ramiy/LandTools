@@ -598,6 +598,8 @@ dialog::backdrop { background: #122a24a1; }
   .hero-photo { mask-image: linear-gradient(180deg, transparent, black 22%); }
 }
 @media (max-width: 380px) {
+  #previous, #next { gap: 6px; padding-inline: 8px; }
+  .panel-foot { flex-wrap: wrap; }
   .brand strong { font-size: 18px; }
   .mark { inline-size: 28px; block-size: 28px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
@@ -877,7 +879,7 @@ SOFTWARE.
       <button id="add-record" class="btn primary" type="button" hidden></button>
     </div>
     <div id="step-content"></div>
-    <div class="panel-foot"><button class="btn tertiary" id="previous" type="button"><span class="icon" aria-hidden="true"></span> הקודם</button><button class="btn primary" id="next" type="button">השלב הבא <span class="icon" aria-hidden="true"></span></button></div>
+    <div class="panel-foot"><button class="btn tertiary" id="previous" type="button"><span class="icon" aria-hidden="true"></span> השלב הקודם</button><button class="btn primary" id="next" type="button">השלב הבא <span class="icon" aria-hidden="true"></span></button></div>
   </section>
 </main>
 </div>
