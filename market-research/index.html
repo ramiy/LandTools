@@ -557,6 +557,7 @@ selectedcontent .choice[data-code]::before { color: white; background: var(--gre
   .map-frame svg { block-size: clamp(216px, 68vi, 310px); }
 }
 
+.table-total { margin-block-start: 10px; text-align: end; font-size: 14px; color: var(--muted); }
 .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
 table { inline-size: 100%; min-inline-size: 535px; border-collapse: collapse; font-size: 15px; }
 .listing-table { min-inline-size: 715px; }
@@ -1845,7 +1846,10 @@ function recordTable(listingMode) {
       return `<tr role="row">${cells.map((cell, column) => `
         <td role="cell"><span class="cell-label">${labels[column]}</span><span>${cell}</span></td>`).join("")}
         <td role="cell"><button class="btn tertiary" type="button" data-edit="${index}" aria-label="עריכה של ${safe(descriptor)}"><span class="icon" aria-hidden="true"></span>עריכה</button></td></tr>`;
-    }).join("")}</tbody></table></div>`;
+    }).join("")}</tbody></table></div>
+  <p class="table-total">סך הכל ${listingMode
+    ? count.format(records.length) + " מודעות"
+    : count.format(records.reduce((total, record) => total + (record.ads ?? 0), 0)) + " מודעות בטווח"}.</p>`;
 }
 
 const tableObserver = new ResizeObserver(entries => {
