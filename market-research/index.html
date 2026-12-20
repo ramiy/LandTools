@@ -433,11 +433,12 @@ selectedcontent .choice[data-code]::before { color: white; background: var(--gre
 .fields .result { background: #f1f6f3; color: var(--ink); }
 .fields .result dt, .fields .result .icon { color: var(--green); }
 .fields .result dl div + div { border-color: var(--line); }
-.retail-search { margin-block-start: 22px; }
+.retail-search { margin-block-start: 22px; container-type: inline-size; }
 .retail-search h3 { font-size: 16px; font-weight: 600; margin-block-end: 10px; }
-.retail-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.retail-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .retail-links a {
   display: flex;
+  flex: 1 1 30%;
   align-items: center;
   justify-content: center;
   gap: 9px;
@@ -453,8 +454,12 @@ selectedcontent .choice[data-code]::before { color: white; background: var(--gre
 }
 .retail-links a:is(:hover, :focus-visible) { background: var(--tint); border-color: var(--green); text-decoration: underline; }
 .retail-links svg { inline-size: 17px; block-size: 17px; flex: none; }
-@media (max-width: 540px) {
-  .retail-links { grid-template-columns: 1fr; gap: 8px; }
+@container (min-width: 850px) {
+  .retail-links a { flex-basis: 0; }
+}
+@container (max-width: 510px) {
+  .retail-links { flex-direction: column; gap: 8px; }
+  .retail-links a { flex: none; }
 }
 .hint { margin-block-start: 6px; color: var(--muted); font-size: 14px; }
 .error { color: var(--error); font-size: 14px; }
@@ -1370,7 +1375,9 @@ function updateRetailSearch(low, high) {
   const searches = [
     ["Landmodo", `https://www.landmodo.com/properties?price=${min}%3B${max}`],
     ["Land.com", `https://www.land.com/United-States/all-land/${min}-${max}/`],
-    ["LandSearch", `https://www.landsearch.com/properties/filter/price[max]=${max},price[min]=${min}`]
+    ["LandSearch", `https://www.landsearch.com/properties/filter/price[max]=${max},price[min]=${min}`],
+    ["LandWatch", `https://www.landwatch.com/land/price-${min}-${max}`],
+    ["Land And Farm", `https://www.landandfarm.com/search/price-${min}-${max}/`]
   ];
   links.innerHTML = searches.map(([site, url]) => `
     <a href="${url}" dir="ltr" target="_blank" rel="noopener noreferrer" aria-describedby="retail-new-tab">
